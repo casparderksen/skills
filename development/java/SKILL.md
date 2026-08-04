@@ -221,6 +221,11 @@ Never modify `.baseline/` configuration files.
 
 **`NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` — `Path.getParent()`:** Always call `path.toAbsolutePath().getParent()`, never `path.getParent()` directly. `getParent()` returns `null` for root-relative paths. Null-check the result before dereferencing.
 
-**`EI_EXPOSE_REP2` (mutable collection in constructor):** Never store an externally-supplied `Map`, `List`, or array directly. Use `Map.copyOf(...)`, `List.copyOf(...)`, or `Arrays.copyOf(...)` in the constructor to store a defensive copy.
+**`EI_EXPOSE_REP` / `EI_EXPOSE_REP2` (mutable field or record component):** SpotBugs tracks the assigned value, not the declared type — records included. Copying in clears `EI_EXPOSE_REP2`; the accessor also clears when the stored value is immutable. First remedy that fits:
 
-**`EI_EXPOSE_REP` / `EI_EXPOSE_REP2` on non-copyable mutable types (e.g. `ResourceSet`):** A Java record auto-exposes all components; if a component cannot be defensively copied, convert the record to a `final class`. Collect the needed data eagerly in the constructor; don't store the mutable object as a field.
+1. `List.copyOf` / `Map.copyOf` / `Set.copyOf` in the constructor — immutable result, both warnings clear, record stays a record.
+2. Swap the type: `Instant` over `Date`, `String` over `char[]`. `Date`, `Calendar`, and arrays need a copy on read as well — a sign the type is wrong.
+3. Non-copyable component (`InputStream`, `Socket`, third-party model object) with only values needed off it: extract them in a static factory, don't store the object.
+4. Non-copyable object genuinely carried as state: convert the record to a `final class` with explicit accessors.
+
+Never `@SuppressFBWarnings` or an `excludeFilterFile` entry — the warning is accurate, only the risk is latent.
