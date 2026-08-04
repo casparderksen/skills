@@ -1,19 +1,19 @@
 ---
 name: adr-for-agents
 description: >
-  Write ADRs intended to be read by AI agents — minimal, outcome-focused, no extended
-  rationale. Use when the audience is an agent that needs to load the decision as context,
-  not a human reading for understanding. Trigger when the user says "write an ADR for the
-  agents", "add this to docs/adr for context loading", or when another skill (e.g.
-  refactor-claude-md) needs to persist a decision. Do NOT use when the user wants a
-  human-readable ADR — use adr-writer for that.
+  Write, review, or compress ADRs intended to be read by AI agents — minimal, decision-focused,
+  no extended rationale. Use when the audience is an agent that needs to load the decision as
+  context, not a human reading for understanding. Trigger when the user says "write an ADR for
+  the agents", "add this to docs/adr for context loading", "review/audit/tighten the ADRs", or
+  when another skill (e.g. refactor-claude-md) needs to persist a decision. Do NOT use when the
+  user wants a human-readable ADR — use adr-writer for that.
 ---
 
 # ADR Writer (for agents)
 
-ADRs written by agents are consumed by agents. Keep them short: what was decided and why,
-in one paragraph. Extended rationale pollutes context — if the reason fits in a sentence,
-don't write a section.
+ADRs written by agents are consumed by agents. Keep each one short: the decision, plus at most
+one clause of *why*. Extended rationale pollutes the context window of every agent that loads it —
+the point of the record is *that* a decision holds and what it is, not to re-argue it.
 
 ---
 
@@ -35,36 +35,57 @@ If any criterion is missing, skip it. Easy reversals don't need records. Obvious
 - **Boundary and scope decisions.** "Customer data is owned by the Customer context; other contexts reference it by ID only."
 - **Deliberate deviations from the obvious path.** "We're using manual SQL instead of an ORM because X." Anything where a reasonable reader would assume the opposite.
 - **Constraints not visible in the code.** "We can't use AWS because of compliance requirements." "Response times must be under 200ms because of the partner API contract."
-- **Rejected alternatives when the rejection is non-obvious.** If you considered GraphQL and picked REST for subtle reasons, record it — otherwise someone will suggest GraphQL again in six months.
+- **Rejected alternatives when the rejection is non-obvious.** Picked REST over GraphQL for subtle reasons? Record it as a clause, or someone re-proposes GraphQL in six months.
 
 ---
 
 ## Output style
 
-ADR content must be terse and direct. Drop filler words and unnecessary preamble. If something can be said in fewer words, use fewer.
+Terse and direct. Aim for ≤3 sentences, ~60 words — a working budget, not a hard cap. The moment
+you reach for a *section* (`## Considered options`, a paragraph of history, bulleted rationale),
+stop: either cut it, or you're recording more than one decision and should split the file.
+
+The *why* is at most one embedded clause (`… since contexts isolate by ownership`), never a
+justificatory paragraph. Prefer stating the decision so clearly that no clause is needed.
+
+```markdown
+# Table Names Are Not Bounded-Context Prefixed
+
+Table names carry no bounded-context prefix (`Order` → `orders`) since contexts
+isolate by ownership, not naming. Cross-context clashes use `@Sql(table="…")`.
+```
+
+Leave out of the body — these bloat the record and go stale: lineage prose ("Supersedes
+ADR-0004"; supersession belongs in Status frontmatter), cross-ADR reference chains the reader must
+traverse, history ("previously we did X"), and rationale beyond the one clause.
+
+**One decision per file.** If you're writing "and also…", write separate ADRs. Small
+single-decision records load, reference, and supersede independently.
+
+---
+
+## Auditing existing ADRs
+
+Read each file and flag: over the length budget or carrying `##` sub-sections; lineage prose or
+reference chains (grep `Supersede|Amends|Refines|Replaces|ADR 0`); rationale beyond one clause;
+multiple decisions in one file. Report grouped by smell before rewriting, so the user can steer.
+When splitting, give each new decision the next free number and re-slug if the title no longer fits.
 
 ---
 
 ## Format
 
-ADRs live in `docs/adr/` with sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
-
-Scan `docs/adr/` for the highest existing number and increment. Create the directory lazily — only when writing the first ADR.
-
-### Template
+ADRs live in `docs/adr/` as `0001-slug.md`. Scan for the highest number and increment. Create the
+directory lazily — only when writing the first ADR.
 
 ```markdown
 # {Short title of the decision}
 
-{1–3 sentences: context, decision, and why.}
+{1–3 sentences: the decision, plus at most one clause of why.}
 ```
 
-That's it. An ADR can be a single paragraph. The value is in recording *that* a decision was made and *why*.
+Optional, and most ADRs need none of them:
 
-### Optional sections
-
-Only include these when they add genuine value. Most ADRs won't need them.
-
-- **Status** frontmatter `(proposed | accepted | deprecated | superseded by ADR-NNNN)` — useful when decisions are revisited
-- **Considered Options** — only when rejected alternatives are worth remembering
-- **Consequences** — only when non-obvious downstream effects need calling out
+- **Status** frontmatter `(proposed | accepted | deprecated | superseded by ADR-NNNN)` — the right home for supersession
+- **Considered Options** — only when a rejected alternative is likely to be re-proposed; one line
+- **Consequences** — only when a non-obvious downstream effect needs calling out
