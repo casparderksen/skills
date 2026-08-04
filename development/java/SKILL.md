@@ -231,4 +231,4 @@ Never modify `.baseline/` configuration files.
 
 Outside remedy 5, never `@SuppressFBWarnings` or an `excludeFilterFile` entry — the warning is accurate, only the risk is latent.
 
-Mutability comes from a verb-prefix name scan (inferred) for public `set`/`add`/`put`/`remove`/`delete`/`update`/`append`/`clear`/`insert` methods — semantically identical collaborators differ by name alone. Never rename to dodge it.
+Mutability comes from a name scan for public methods prefixed `set`/`put`/`add`/`insert`/`delete`/`remove`/`erase`/`clear`/`push`/`pop`/`enqueue`/`dequeue`/`write`/`append`/`replace` (fluent methods returning the class itself exempt) — semantically identical collaborators differ by name alone. Never rename to dodge it.
