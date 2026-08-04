@@ -227,8 +227,8 @@ Never modify `.baseline/` configuration files.
 2. Swap the type: `Instant` over `Date`, `String` over `char[]`. `Date`, `Calendar`, and arrays need a copy on read as well — a sign the type is wrong.
 3. Non-copyable component (`InputStream`, `Socket`, third-party model object) with only values needed off it: extract them in a static factory, don't store the object.
 4. Non-copyable object genuinely carried as state: convert the record to a `final class` with explicit accessors.
-5. DI-injected collaborator (`@Inject` constructor, CDI bean, `Session`, `TransactionManager`, store SPI): a shared singleton — copying it is wrong, not just impossible. Only case where `@SuppressFBWarnings("EI_EXPOSE_REP2")` is correct; on the constructor, never the class, justification naming the injected types.
+5. Constructor-injected collaborator or framework-managed resource (ORM session, transaction manager, connection pool): a shared instance — copying it is wrong, not just impossible. Only case where `@SuppressFBWarnings("EI_EXPOSE_REP2")` is correct; on the constructor, never the class, justification naming the types.
 
 Outside remedy 5, never `@SuppressFBWarnings` or an `excludeFilterFile` entry — the warning is accurate, only the risk is latent.
 
-Mutability is decided by a name scan (inferred) for public `set`/`add`/`put`/`remove`/`delete`/`update`/`append`/`clear`/`insert` methods: `OutboxStore.append` flags, `DomainEventPublisher.publish` doesn't. Never rename to dodge it.
+Mutability comes from a verb-prefix name scan (inferred) for public `set`/`add`/`put`/`remove`/`delete`/`update`/`append`/`clear`/`insert` methods — semantically identical collaborators differ by name alone. Never rename to dodge it.
