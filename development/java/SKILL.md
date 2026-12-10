@@ -95,9 +95,8 @@ String describe(OrderResult result) {
 
 ## `var`
 
-- Use `var` when type obvious from RHS (constructor calls, `List.of()`).
-- Avoid `var` when type adds clarity (interface types, generic bounds).
-- Never `var` for method parameters or return types.
+- Use `var` when type obvious from RHS (constructor calls, `List.of()`), including interface-typed locals: `var names = new ArrayList<String>()`.
+- Explicit type when RHS is a method call with non-obvious return type.
 
 ---
 
