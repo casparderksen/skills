@@ -30,6 +30,7 @@ Everything else goes elsewhere and is loaded on demand.
 |---|---|
 | **WHAT & WHY** | One paragraph: tech stack and why the architecture exists |
 | **HOW** | Exact commands: run tests, lint, build, start dev server |
+| **Rules** | Non-obvious constraints and working rules, one line each |
 | **Progressive Disclosure** | Short index — file paths and one-line descriptions |
 
 **Keep**: non-obvious constraints, warnings, commands, pointers.  
@@ -51,8 +52,8 @@ Read the existing CLAUDE.md. For each section or chunk, classify:
 
 | Category | Destination |
 |---|---|
-| Commands and HOW-TO | Keep in CLAUDE.md |
-| Non-obvious constraints or gotchas | Keep in CLAUDE.md |
+| Commands and HOW-TO | Keep in CLAUDE.md (Commands) |
+| Non-obvious constraints or gotchas | Keep in CLAUDE.md (Rules) |
 | Architecture overview (brief) | Keep in CLAUDE.md |
 | Design decisions with rationale | → ADR (`docs/adr/`) — see criteria below |
 | Reference docs, conventions, patterns | → `docs/agent/<topic>.md` |
@@ -72,12 +73,16 @@ For each chunk classified as a design decision, use the `adr-for-agents` skill t
 
 ### Step 4 — Rewrite CLAUDE.md
 
-Write a new CLAUDE.md with three sections only:
+Write a new CLAUDE.md with these sections only:
 
 ```markdown
 # Project Name
 
 One-paragraph WHAT & WHY: tech stack, key architectural choices, purpose.
+
+## Rules
+
+- <non-obvious constraint or working rule, one line>
 
 ## Commands
 
