@@ -114,7 +114,7 @@ without a review.
   `python3 <skill directory>/scripts/check-requirements.py [<project root>]`. The project root
   defaults to the current directory. The exit code is non-zero when the check has a failing
   finding, for example a requirement without a test. To run the check in CI, see
-  [`references/ci.md`](requirements-engineering/requirements/references/ci.md).
+  [CI integration](docs/internal/ci-integration.md).
 - `glossary`: Triggers automatically only in a project with a `GLOSSARY.md` or
   `GLOSSARY-MAP.md`, or whose `CLAUDE.md` says to follow `living-docs`. There, it triggers
   when you discuss or name domain terms, edit a glossary file, or use a vague term or a term to

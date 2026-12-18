@@ -220,8 +220,6 @@ It also skips these directories: `target`, `build`, `dist`, `node_modules`, `cov
 Also use your judgment. Check that each interface operation has a functional group. Check that
 each tagged test asserts what its statement says.
 
-To run the check in CI on pull requests to `main`, see [`references/ci.md`](references/ci.md).
-
 ## Common mistakes
 
 | Mistake | Fix |
