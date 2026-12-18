@@ -65,7 +65,7 @@ Inversion.
 - **Early returns** (guard clauses): exit conditions are at the top, to reduce nesting.
 - **No deep nesting**: refactor code with 3 or more levels.
 - **Few parameters** (Long Parameter List smell): 4 parameters at most. For more, use a parameter
-  object or a value type.
+  object or a value type. A parameter object has 4 fields at most. If it needs more, split it.
 - **No boolean parameters** (Flag Argument smell): use an enum or two methods.
 
 ### Duplication and abstractions

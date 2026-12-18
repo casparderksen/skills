@@ -44,8 +44,12 @@ tables in a Reference page. Link to these pages.
 - Do not use forward references. In Getting started, introduce each concept before you use it.
 - Take snippets from real code. Compile each snippet against the current API, or copy it from a
   test.
-- Keep the docs consistent with the code and the requirements. Fix the docs without asking. When
-  the code and the requirements disagree, ask the user.
+- Keep the docs consistent with the requirements and the code. Fix the docs without asking.
+- When the code and the requirements disagree, ask the user. Until the user answers, document
+  what the requirements say. Add no marker to the page. Report the conflict in your answer, with
+  the code value and the requirement value.
+- If the user asks for something these rules forbid, follow the user and say which rule you
+  broke.
 - Put a known limitation on the page of the feature.
 - Generate reference pages from code metadata, if the tools allow it.
 - After a behavior change, update the page only after the requirement change is applied.

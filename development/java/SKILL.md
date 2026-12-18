@@ -119,7 +119,7 @@ public record CreateOrderCommand(String customerId, List<String> itemIds) {
 - Do not write `if (cond) return true; else return false;`. Write `return cond;`.
 - Remove each method parameter that the body does not use. Remove it also from the callers.
 - Make classes and members package-private by default. Keep the public API of a package small
-  (Effective Java, item 15).
+  (Effective Java, item 15). Make a type `public` only when code outside the package uses it.
 - Use generic types. Do not use raw types.
 - Implement `toString`, `equals`, and `hashCode` when they have a meaning for the type.
 

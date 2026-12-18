@@ -59,9 +59,9 @@ identified". Then continue. Do not stop.
 
 #### Sub-step 2a: Find related decisions
 
-Before you ask the user a question, search the existing ADRs in `docs/decisions/` and
-`docs/adr/`. Keep the matches. During the
-interview, show the relevant matches to the user as possible related decisions.
+Before you ask the user a question, search the existing ADRs in `docs/decisions/`. Keep the
+matches. During the interview, show the relevant matches to the user as possible related
+decisions.
 
 #### Sub-step 2b: Show what you have, then fill the gaps
 
