@@ -9,8 +9,8 @@ description: >
 
 # User docs
 
-Follow the routing table and the citation rules of the `living-docs` skill. Write in the style of
-the Google Developer Documentation Style Guide.
+Write in the style of the Google Developer Documentation Style Guide. Never cite specs, plans,
+or untracked files.
 
 ## Location
 

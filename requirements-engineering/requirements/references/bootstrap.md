@@ -29,8 +29,8 @@ Do the steps in this order. If a step tells you to stop, stop and wait for the u
    - **Stop. Wait for the user to confirm the statements of the component.**
 4. **Write `REQUIREMENTS.md`** with the confirmed statements. Remove the source notes. Then add
    `req:` tags to the existing tests that assert a statement.
-   - A test that asserts several facts gets one tag for each fact. Report the test as a
-     violation of the rule "one fact per test" of the `software-design` skill.
+   - A test that asserts several facts gets one tag for each fact. Report the test: each test
+     must assert one fact.
 5. **Run the check** from the repository root, as the Check section of `SKILL.md` says. A
    non-zero exit code is expected here. Report:
    - statements without a test (`gap`);

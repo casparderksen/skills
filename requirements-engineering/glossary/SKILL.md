@@ -1,16 +1,25 @@
 ---
 name: glossary
 description: >
-  Finds and defines the terms of the domain in GLOSSARY.md, and flags terms to avoid. Use when
-  you discuss or name domain terms. Use when you write or edit GLOSSARY.md or
-  GLOSSARY-MAP.md. Use when the user uses a vague term, a term with several meanings, or an
-  avoided term. Use when you name things in code, docs, or requirements.
+  Finds and defines the terms of the domain in GLOSSARY.md, and flags terms to avoid. Use only
+  when the project has a GLOSSARY.md or GLOSSARY-MAP.md, when the CLAUDE.md of the project says
+  to follow living-docs, or when the user asks for a glossary. In such a project, use when you
+  discuss or name domain terms. Use when you write or edit GLOSSARY.md or GLOSSARY-MAP.md. Use
+  when the user uses a vague term, a term with several meanings, or an avoided term. Use when you name things in code, docs, or requirements. Use
+  when a project has no GLOSSARY.md, and the user asks to draft, extract, or bootstrap a
+  glossary from existing code, docs, or requirements.
 ---
 
 # Glossary
 
 Find the concepts of the domain and define them in the glossary. Challenge terms. Make fuzzy
 terms precise. Write each resolved term into `GLOSSARY.md` at once.
+
+## Modes
+
+- **`change`**: add, change, or remove terms. Follow this file.
+- **`bootstrap`**: the project has no `GLOSSARY.md`. Draft the first glossary from the existing
+  code, docs, and requirements. Follow [`references/bootstrap.md`](references/bootstrap.md).
 
 ## Use glossary terms everywhere
 
@@ -24,7 +33,8 @@ defines 'cancellation' as X, but you seem to mean Y. Which is it?"
 
 ## File structure
 
-Most repositories have a single bounded context: one `GLOSSARY.md` at the root.
+A bounded context is a boundary within which one set of terms applies. Most repositories have a
+single bounded context: one `GLOSSARY.md` at the root.
 
 A repository with several bounded contexts has a `GLOSSARY-MAP.md` at the root. The map links to
 the `GLOSSARY.md` of each bounded context. Each `GLOSSARY.md` is in the module that holds the
@@ -48,7 +58,9 @@ bounded context:
 - If there are several bounded contexts, find the bounded context of the current topic. If it is
   not clear, ask the user.
 
-Start each file from [`references/glossary-template.md`](references/glossary-template.md).
+Start a `GLOSSARY.md` from [`references/glossary-template.md`](references/glossary-template.md).
+Start a `GLOSSARY-MAP.md` from
+[`references/glossary-map-template.md`](references/glossary-map-template.md).
 
 ## During the session
 

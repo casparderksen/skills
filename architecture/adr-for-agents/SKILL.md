@@ -4,8 +4,8 @@ description: >
   Writes short ADRs, one decision per file, that agents load as context, and audits them. Use
   when you write, review, audit, or compress ADRs that AI agents load as context. Use when
   the user says "write an ADR for the agents", "add this to docs/adr for context loading", or
-  "review/audit/tighten the ADRs". Use when another skill, for example claude-md or living-docs,
-  must record a decision. Do NOT use when the user wants a human-readable ADR. Use
+  "review/audit/tighten the ADRs". Use when another skill, for example living-docs, must record a
+  decision. Do NOT use when the user wants a human-readable ADR. Use
   adr-for-humans for that.
 ---
 

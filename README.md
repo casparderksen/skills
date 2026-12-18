@@ -23,13 +23,12 @@ npx install skills@latest add casparderksen/skills --skill <skill> ...
 
 ### Context engineering
 
-- [living-docs](context-engineering/living-docs/SKILL.md) — Keeps documentation, requirements, glossary, and ADRs up to date as trustworthy context, found by progressive disclosure. Provides guidelines to give each fact a single home. Ends every spec with a documentation delta. The first rule in a project's `CLAUDE.md` is "Follow the `living-docs` skill."
-- [claude-md](context-engineering/claude-md/SKILL.md) — Writes a first `CLAUDE.md` (`new`) or refactors an existing one (`refactor`) into a lean file of rules, commands and links, routing everything else by the routing table of the `living-docs` skill.
+- [living-docs](context-engineering/living-docs/SKILL.md) — Keeps documentation, requirements, glossary, and ADRs up to date as trustworthy context, found by progressive disclosure. Provides guidelines to give each fact a single home. Ends every spec with a documentation delta. The first rule in a project's `CLAUDE.md` is "Follow the `living-docs` skill." A `bootstrap` mode writes a first `CLAUDE.md`, or refactors an existing one into a lean file of rules, commands and links. The skills that `living-docs` routes to also work standalone.
 
 ### Requirements engineering
 
 - [requirements](requirements-engineering/requirements/SKILL.md) — EARS requirements with stable ids in a `REQUIREMENTS.md` per component, test tags (`req:<id>`) for traceability, and a check script for local use and CI. A `bootstrap` mode drafts the first requirements of an existing project from its code, tests and docs, with the user confirming each step. Inspired by Adam Bien's [SBCE](https://sbce.dev), but language-agnostic.
-- [glossary](requirements-engineering/glossary/SKILL.md) — Finds and defines the concepts of the domain in `GLOSSARY.md`, and flags terms to avoid. Based on Matt Pocock's [`domain-modeling`](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling) skill.
+- [glossary](requirements-engineering/glossary/SKILL.md) — Finds and defines the concepts of the domain in `GLOSSARY.md`, and flags terms to avoid. A `bootstrap` mode drafts the first glossary of an existing project from its code, docs and requirements, with the user confirming each step. Based on Matt Pocock's [`domain-modeling`](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling) skill.
 
 ### Architecture
 
@@ -41,7 +40,8 @@ npx install skills@latest add casparderksen/skills --skill <skill> ...
 
 ### Documentation
 
-- [repo-docs](documentation/repo-docs/SKILL.md) — Rules for documents read in the repository: root and module `README.md`, `CONTRIBUTING.md`, and `docs/internal/`.
+- [readme-docs](documentation/readme-docs/SKILL.md) — Rules for documents read in the repository: root and module `README.md`, and `docs/internal/`.
+- [contributing-docs](documentation/contributing-docs/SKILL.md) — Rules for `CONTRIBUTING.md`: prerequisites, contribution workflow, release procedure, and project criteria.
 - [user-docs](documentation/user-docs/SKILL.md) — Rules for published user documentation in `docs/user/`: one Diátaxis type per page, self-contained pages, snippets from real code, MkDocs by default.
 
 ### Development
@@ -57,7 +57,8 @@ and test-driven development (TDD):
 
 - **SDD**: Use a framework that treats a spec as the history of one change, not as the source of
   truth. The documentation, the requirements, the glossary, and the ADRs are the source of
-  truth. Claude Code plan mode, [superpowers](https://github.com/obra/superpowers), and the
+  truth for requirements, terms, and decisions. The code is the source of truth for behavior.
+  Claude Code plan mode, [superpowers](https://github.com/obra/superpowers), and the
   [skills of Matt Pocock](https://github.com/mattpocock/skills), for example
   [`grilling`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) and
   [`grill-me`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me), work
@@ -68,6 +69,95 @@ and test-driven development (TDD):
   truth, so they don't work with these skills.
 - **TDD**: Write a failing test before the code. For example, superpowers includes a TDD
   workflow.
+
+## Usage
+
+The agent triggers a skill automatically when a task matches the description of the skill. Each
+entry below lists these automatic triggers. The `adr-for-humans` skill and the review skills
+never trigger automatically. Invoke them by name. A review skill holds no rules of its own: it
+checks the code against the writing skills, for example `software-design` and `java`. These
+writing skills trigger automatically when you write code, so their rules apply during coding,
+without a review.
+
+### Context engineering
+
+- `living-docs`: Triggers only in a project whose `CLAUDE.md` says "Follow the `living-docs`
+  skill.", or when you invoke it by name. In such a project, it triggers automatically in these
+  cases:
+  - You write or apply a spec, design, plan, or change proposal.
+  - You decide where a fact, rule, term, decision, or guideline belongs.
+  - A spec disagrees with the requirements, the glossary, an ADR, or a README.
+  - You add a standing rule or command for agents, or the `CLAUDE.md` is long.
+
+  It has two modes:
+  - `change`: The default mode. The agent keeps the docs up to date with each change.
+  - `bootstrap`: The agent sets up living docs in a project. If no `CLAUDE.md` exists, it drafts
+    one from the repository, then interviews you about what the repository does not show. If a
+    `CLAUDE.md` exists, it moves each fact to its home and rewrites the file. It shows you the
+    draft before it writes. This mode never starts automatically. Ask the agent to bootstrap
+    living docs.
+
+### Requirements engineering
+
+- `requirements`: Triggers automatically only in a project with a `REQUIREMENTS.md` or
+  `REQUIREMENTS-MAP.md`, or whose `CLAUDE.md` says to follow `living-docs`. There, it triggers
+  when you add, change, or remove behavior, edit a requirements file, tag tests with requirement
+  ids, or check traceability. It has two modes:
+  - `change`: The default mode. The agent updates the requirements and the test tags for a change
+    of behavior.
+  - `bootstrap`: The project has no `REQUIREMENTS.md`. The agent drafts the first requirements
+    from the code, tests, and docs. It stops for your confirmation of the components, and of
+    the requirements of each component. This mode never starts automatically. Ask the agent to
+    draft or bootstrap the requirements.
+
+  To run the traceability check yourself, run
+  `python3 <skill directory>/scripts/check-requirements.py [<project root>]`. The project root
+  defaults to the current directory. The exit code is non-zero when the check has a failing
+  finding, for example a requirement without a test. To run the check in CI, see
+  [`references/ci.md`](requirements-engineering/requirements/references/ci.md).
+- `glossary`: Triggers automatically only in a project with a `GLOSSARY.md` or
+  `GLOSSARY-MAP.md`, or whose `CLAUDE.md` says to follow `living-docs`. There, it triggers
+  when you discuss or name domain terms, edit a glossary file, or use a vague term or a term to
+  avoid. It has two modes:
+  - `change`: The default mode. The agent adds, changes, or removes terms.
+  - `bootstrap`: The project has no `GLOSSARY.md`. The agent drafts the first glossary from the
+    code, docs, and requirements. It stops for your confirmation of the bounded contexts, and of
+    the terms of each bounded context. This mode never starts automatically. Ask the agent to
+    draft or bootstrap the glossary.
+
+### Architecture
+
+- `adr-for-agents`: Triggers automatically when you write, review, audit, or compress ADRs that
+  agents load as context, or when another skill records a decision. To audit, ask the agent to
+  review the ADRs. It reports the problems before it rewrites a file.
+- `adr-for-humans`: Never triggers automatically. Invoke it to write up the outcome of an
+  architecture, design, or technology discussion as an ADR.
+- `software-design`: Triggers automatically when you design, write, refactor, or review code in
+  any language.
+- `hex-architecture`: Triggers automatically when you design, write, or review code in a project
+  with hexagonal architecture, clean architecture, or DDD.
+- `hex-architecture-review`: Never triggers automatically. Invoke it in the project root. It
+  reviews the whole codebase, then asks if it must write the report to a file. Its rules come
+  from `hex-architecture`, which applies automatically when you write code.
+
+### Documentation
+
+- `readme-docs`: Triggers automatically when you write or edit a `README.md` or a document in
+  `docs/internal/`.
+- `contributing-docs`: Triggers automatically when you write or edit `CONTRIBUTING.md`, or
+  document build commands, a release procedure, or a contribution workflow.
+- `user-docs`: Triggers automatically when you write or edit published user docs in
+  `docs/user/`, or work with MkDocs.
+
+### Development
+
+- `java`: Triggers automatically when you design, write, or review Java code, also in specs and
+  examples.
+- `java-code-quality-review`: Never triggers automatically. Invoke it in the root of a Maven or
+  Gradle project. It reviews the whole codebase, then asks if it must write the report to a
+  file. Its rules come from `software-design`, `java`, and `maven`, which apply automatically
+  when you write code.
+- `maven`: Triggers automatically when you edit a `pom.xml`.
 
 ## AI disclosure
 

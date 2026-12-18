@@ -1,12 +1,10 @@
 ---
 name: adr-for-humans
 description: >
-  Write a structured, human-readable ADR from a conversation with the user. Use on direct user
-  requests: "write this up as an ADR", "capture this decision", "create an ADR", "document
-  this", "let's record this", or "should we write this up?". Use on each request to summarize or
-  save the outcome of an architecture, design, or technology discussion. If you are not sure,
-  use this skill. It is better to offer and let the user decline than to miss a real decision.
-  Do NOT use when the audience of the ADR is agents. Use adr-for-agents for that.
+  Write a structured, human-readable ADR from a conversation with the user. Use to write up the
+  outcome of an architecture, design, or technology discussion. Do NOT use when the audience of
+  the ADR is agents. Use adr-for-agents for that.
+disable-model-invocation: true
 ---
 
 # ADR for humans

@@ -2,13 +2,16 @@
 name: requirements
 description: >
   Writes EARS requirements with stable ids in REQUIREMENTS.md, and traces them to tagged tests.
-  Use when you add, change, or remove behavior of a system. Use when you write or edit a
-  REQUIREMENTS.md or REQUIREMENTS-MAP.md. Use when you turn a spec, plan, or user request into
-  requirement changes. Use when you tag tests with requirement ids (req:F1.2, req:outbox/F1.2).
-  Use when you check traceability between requirements and tests. Use when a project has no
-  REQUIREMENTS.md, and the user asks to draft, extract, reverse-engineer, or bootstrap
-  requirements from existing code, tests, docs, or old specs. Use when you add requirement
-  traceability (req: test tags) to an existing codebase.
+  Use only when the project has a REQUIREMENTS.md or REQUIREMENTS-MAP.md, when the CLAUDE.md of
+  the project says to follow living-docs, or when the user asks for requirements. In such a
+  project, use when you add, change, or remove behavior of a
+  system. Use when you write or edit a REQUIREMENTS.md or REQUIREMENTS-MAP.md. Use when you turn
+  a spec, plan, or user request into requirement changes. Use when you tag tests with
+  requirement ids (req:F1.2, req:outbox/F1.2). Use when you check traceability between
+  requirements and tests. Use when a project has no REQUIREMENTS.md, and the user asks to
+  draft, extract, reverse-engineer, or bootstrap requirements from existing code, tests, docs,
+  or old specs. Use when the user asks to add requirement traceability (req: test tags) to an
+  existing codebase.
 ---
 
 # Requirements
@@ -18,12 +21,14 @@ Each test at the interface of a component has a tag with the id of the requireme
 verifies. `scripts/check-requirements.py` reports requirements without a test and tags without a
 requirement.
 
-The `living-docs` skill defines the terms requirement, component, system, interface, and bounded
-context. This skill defines these terms:
-
 | Term | Definition |
 |---|---|
-| requirements delta | A list of requirement changes: new, reworded, or removed. In a spec, it is the Requirements part of the documentation delta. |
+| requirement | One EARS statement with a stable id. There are three kinds: functional, quality, and constraint. Its scope is a component or the system. |
+| system | The whole software product, made of one or more components. |
+| component | The smallest part of the system whose interface shows behavior to a consumer outside it. It lies inside one bounded context. It has its own `REQUIREMENTS.md`. |
+| bounded context | A boundary within which one set of terms applies. It holds one or more components. |
+| interface | The operations a component offers to its consumers. |
+| requirements delta | A list of requirement changes: new, reworded, or removed. |
 | functional requirement | What the component or system does at its interface (`Fn.m`). |
 | quality requirement | How well the component or system does it, for one ISO/IEC 25010 quality characteristic (`Qn.m`). |
 | constraint | A restriction on the solution that is neither behavior nor quality, for example a supported platform (`Cn.m`). |
@@ -97,7 +102,7 @@ Start from [`references/requirements-template.md`](references/requirements-templ
   - Complex: a combination of the patterns above.
 - Use `shall` only. Do not use `should` or `may`. The subject is the component name.
 - Use `If … then` and `While` for error cases and edge cases.
-- Use the terms from `GLOSSARY.md`, in bold.
+- If the project has a `GLOSSARY.md`, use its terms, in bold.
 - `_(why: …)_` is optional. Write one clause: the reason for the rule. It is not a trace target.
   If the reason needs rejected alternatives, write an ADR instead.
 - `## References` is optional. List the external standards that the component conforms to. Tests
@@ -146,9 +151,8 @@ changed.
 
 ## Requirements delta
 
-Write each requirement change as a requirements delta before you change tests or code. The
-delta is part of the documentation delta of a spec (see the `living-docs` skill). If there is no
-spec, show the delta to the user.
+Write each requirement change as a requirements delta before you change tests or code. If there
+is a spec, put the delta in the spec. If there is no spec, show the delta to the user.
 
 ```markdown
 ### Requirements
@@ -163,8 +167,7 @@ Use `(reworded)` only for a change with the same meaning. Write a meaning change
 `(removed)` line and a `(new, replaces …)` line.
 
 Apply the delta in its own first commit, with no test or code change. Then, for each behavior,
-write a failing test tagged with the id. Then write the code. The `living-docs` skill gives the
-full order.
+write a failing test tagged with the id. Then write the code.
 
 ## Tests and tags
 
@@ -174,7 +177,7 @@ full order.
   same id.
 - An edge case can show a missing statement. Then add the `If … then` or `While` statement
   first.
-- Test names follow the naming rule of the language skill. The tag holds the id.
+- Test names follow the naming convention of the project. The tag holds the id.
 - The literal text `req:<id>` must be in the test source. The tag syntax for each test framework
   is in:
   - Java (JUnit 5): [`references/test-tags-java.md`](references/test-tags-java.md)

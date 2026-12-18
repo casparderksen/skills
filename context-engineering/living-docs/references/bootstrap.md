@@ -1,27 +1,13 @@
----
-name: claude-md
-description: >
-  Writes a first CLAUDE.md, or refactors an existing one into a lean file of rules, commands, and
-  links. Use when you write a first CLAUDE.md for a repository. Use when you refactor, shorten, or
-  audit an existing CLAUDE.md. Use when a CLAUDE.md is long, or holds design decisions,
-  reference docs, or code references. Use when you add a standing rule or a command for agents.
-  Use when the user says "my CLAUDE.md is too long" or "move stuff out of CLAUDE.md".
----
+# Mode `bootstrap`
 
-# CLAUDE.md
+Set up living docs in a project: write a first `CLAUDE.md`, or refactor an existing one into a
+lean file of rules, commands, and links. Read [`SKILL.md`](../SKILL.md) first. Its routing table
+gives the home of each fact.
 
-`CLAUDE.md` loads into every session. Every line costs tokens. `CLAUDE.md` is the entry point for
-progressive disclosure: agents start here and follow its links only when a task needs more.
-
-`CLAUDE.md` holds only what an agent needs each time: the what and why, the standing rules, the
-most used and important commands, and links. The `living-docs` skill gives the rules to place
-all other facts: requirements, terms, decisions, READMEs, internal docs, user docs, and how to
-contribute. Put each fact in its home from its routing table.
-
-## Modes
-
-- **`new`**: no `CLAUDE.md` exists. Write the first one from the repository and an interview.
-- **`refactor`**: a `CLAUDE.md` exists. Route its content to the correct homes and rewrite it.
+`CLAUDE.md` loads into every session. Thus it holds only what an agent needs in each session: the
+what and why, the standing rules, the most used and important commands, and links. It is the
+entry point for progressive disclosure: agents start here and follow its links only when a task
+needs more. All other facts go to their home in the routing table.
 
 ## Targets
 
@@ -67,7 +53,7 @@ contribute. Put each fact in its home from its routing table.
 - Use Markdown links. Never use `@` imports. An `@` import loads the file into every session.
 - Omit a section that has no content. Never invent content.
 
-## Mode `new`
+## No `CLAUDE.md`
 
 1. Read the repository: build files, `README.md`, `CONTRIBUTING.md`, CI files, existing docs.
 2. Draft the file from the template with what the repository shows.
@@ -75,19 +61,23 @@ contribute. Put each fact in its home from its routing table.
    what and why, standing rules, and commands that you could not confirm.
 4. Write the file.
 
-## Mode `refactor`
+## Existing `CLAUDE.md`
 
 ### Step 1: Classify
 
-Read `CLAUDE.md` and the files it links to. Classify each piece by the routing table of the
-`living-docs` skill:
+Read `CLAUDE.md` and the files it links to. Classify each piece:
 
 | Piece | Destination |
 |---|---|
 | What and why: tech stack, and why the architecture exists | `CLAUDE.md` intro, one paragraph |
 | Standing rule for agents: non-obvious constraint or warning | `CLAUDE.md` `## Rules`, one line, without code references |
 | Most used or important command | `CLAUDE.md` `## Commands` |
-| Any other fact, for example behavior, terms, decisions, or how to contribute | Its home in the routing table, with the skill of that home |
+| Required behavior | `REQUIREMENTS.md`, with the `requirements` skill |
+| Domain term | `GLOSSARY.md`, with the `glossary` skill |
+| Decision or design rationale | `docs/adr/`, with the `adr-for-agents` skill |
+| Global overview, how a module works, or a large topic | `README.md` or `docs/internal/`, with the `readme-docs` skill |
+| How to contribute | `CONTRIBUTING.md`, with the `contributing-docs` skill |
+| Use of the system | `docs/user/`, with the `user-docs` skill |
 | Class and method lists, content derivable from directory listings or source code | Delete |
 | Session notes | Delete |
 
@@ -107,7 +97,8 @@ Write nothing before the user confirms.
 
 ### Step 3: Write
 
-Write each piece with the skill that owns its home. Then rewrite `CLAUDE.md` from the template.
+Write each piece to its destination, with the skill that the table names. Then rewrite
+`CLAUDE.md` from the template.
 
 ## Multi-module projects
 

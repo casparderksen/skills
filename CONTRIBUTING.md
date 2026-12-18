@@ -17,6 +17,9 @@ holds:
 - `references/` (optional): files that the agent reads only when a task needs them.
 - `scripts/` (optional): code that the skill runs.
 
+The skill folder is distributed to users. The tests of the scripts are in the top-level `tests/`
+folder, and are not distributed.
+
 ## Add or change a skill
 
 1. Write or change the skill with the `skill-creator` skill. Follow the `living-docs` skill for
@@ -29,4 +32,5 @@ holds:
    example, record a decision in `docs/adr/` with the `adr-for-agents` skill, or define a new
    term in [`GLOSSARY.md`](GLOSSARY.md).
 5. List each new skill in the Overview of [`README.md`](README.md). If the skill is based on
-   other work, credit the source.
+   other work, credit the source. Add the skill to the Usage section of `README.md`: when it
+   triggers automatically, and its modes, if it has any.

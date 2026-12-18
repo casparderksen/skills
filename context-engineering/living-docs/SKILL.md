@@ -2,14 +2,23 @@
 name: living-docs
 description: >
   Keeps the documentation, the requirements, the glossary, and the ADRs up to date with each
-  change. Use when the CLAUDE.md of a project says to follow living-docs. Use when you write a spec,
-  design, plan, or change proposal. Use when you apply a spec or plan. Use when you decide where
-  a fact, rule, term, decision, or guideline belongs. Use when a spec, plan, or design document
-  disagrees with REQUIREMENTS.md, GLOSSARY.md, an ADR, or a README. Use when you answer how the
-  system behaves.
+  change. Sets up living docs in a project: writes a first CLAUDE.md, or refactors an existing
+  one into a lean file of rules, commands, and links. Use only when the user asks for
+  living-docs, or when the CLAUDE.md of the project says to follow living-docs. Do NOT trigger
+  automatically in other projects. In these projects, use when you write a spec, design, plan,
+  or change proposal. Use when you apply a spec or plan. Use when you decide where a fact, rule,
+  term, decision, or guideline belongs. Use when a spec, plan, or design document disagrees with
+  REQUIREMENTS.md, GLOSSARY.md, an ADR, or a README. Use when you add a standing rule or a
+  command for agents, or when the CLAUDE.md is long.
 ---
 
 # Living docs
+
+## Modes
+
+- **`change`**: keep the documentation up to date with each change. Follow this file.
+- **`bootstrap`**: set up living docs in a project. Write a first `CLAUDE.md`, or refactor an
+  existing one. Follow [`references/bootstrap.md`](references/bootstrap.md).
 
 ## Goals
 
@@ -24,8 +33,9 @@ description: >
 
 1. **Ubiquitous language.** Use one term for each concept, and one concept for each term. The
    glossary holds the terms.
-2. **Documentation is current.** Documentation specifies the current behavior. Update it with
-   each change. Specs are history.
+2. **Documentation is current.** The requirements specify the required behavior. The code is the
+   source of truth for the actual behavior. Update the documentation with each change. Specs are
+   history.
 3. **One home per fact.** Each fact lives in one document. Other documents link to it. The
    routing table names each home.
 4. **Progressive disclosure.** Agents load a small entry point first. They follow links only
@@ -56,7 +66,8 @@ skill.
 ## Documentation is current
 
 Specs, plans, and other change documents describe a change. After you apply the change, these
-documents are history. Never use them as a source for current behavior.
+documents are history. Never use them as a source for requirements. The documentation is the
+source of requirements.
 
 When a spec and the documentation disagree, the documentation wins. Answer from the
 documentation. If you mention the spec, call it history. Do not offer to correct the spec.
@@ -117,14 +128,14 @@ both in the same change.
 
 | Fact | Home | Update when | Skill |
 |---|---|---|---|
-| Behavior (what the system does) | `REQUIREMENTS.md`; `REQUIREMENTS-MAP.md` lists the components | Behavior changes; a component is added or removed | `requirements` |
+| Required behavior (what the system must do) | `REQUIREMENTS.md`; `REQUIREMENTS-MAP.md` lists the components | Behavior changes; a component is added or removed | `requirements` |
 | Domain term | `GLOSSARY.md`; `GLOSSARY-MAP.md` lists the bounded contexts | A term is added, changed, or removed | `glossary` |
 | Decision | `docs/adr/` or `<module>/docs/adr/` | A decision meets the criteria of the `adr-for-agents` skill | `adr-for-agents` |
-| Global overview: what the system does, modules, status, open issues | Root `README.md` | The overview no longer matches the system | `repo-docs` |
-| How a module works | `<module>/README.md`; large or specialist topics in `docs/internal/` or `<module>/docs/internal/` | The structure of the module changes | `repo-docs` |
-| How to contribute | `CONTRIBUTING.md` | The way to contribute changes | `repo-docs` |
+| Global overview: what the system does, modules, status, open issues | Root `README.md` | The overview no longer matches the system | `readme-docs` |
+| How a module works | `<module>/README.md`; large or specialist topics in `docs/internal/` or `<module>/docs/internal/` | The structure of the module changes | `readme-docs` |
+| How to contribute | `CONTRIBUTING.md` | The way to contribute changes | `contributing-docs` |
 | Use of the system | `docs/user/` | Behavior or configuration changes; a bug or limitation is found (known limitation on the page of the feature) | `user-docs` |
-| Standing rule for agents; the most used and important commands | `CLAUDE.md` | A rule or one of these commands is added or changed | `claude-md` |
+| Standing rule for agents; the most used and important commands | `CLAUDE.md` | A rule or one of these commands is added or changed | — |
 
 ## Progressive disclosure
 

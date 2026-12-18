@@ -6,7 +6,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-CHECK_PY = Path(__file__).resolve().parent / "check-requirements.py"
+CHECK_PY = (
+    Path(__file__).resolve().parent.parent
+    / "requirements-engineering/requirements/scripts/check-requirements.py"
+)
 _spec = importlib.util.spec_from_file_location("check", CHECK_PY)
 check = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check)
