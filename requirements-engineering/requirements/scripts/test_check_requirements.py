@@ -1,0 +1,239 @@
+import contextlib
+import importlib.util
+import io
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+CHECK_PY = Path(__file__).resolve().parent / "check-requirements.py"
+_spec = importlib.util.spec_from_file_location("check", CHECK_PY)
+check = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(check)
+
+SINGLE = "# Outbox\n\n## Functional requirements\n\n### F1: Send\n\n- F1.1: When x, the outbox shall y.\n"
+MARKED = (
+    "# Outbox\n\n## Functional requirements\n\n### F1: Send\n\n"
+    "- F1.1: The outbox shall z. _(verified by: inspection)_\n"
+)
+SYSTEM = "# System\n\n## Quality requirements\n\n### Q1: Reliability\n\n- Q1.1: The system shall x.\n"
+
+
+class CheckTest(unittest.TestCase):
+    def make_repo(self, files):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        for name, content in files.items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if isinstance(content, bytes):
+                path.write_bytes(content)
+            else:
+                path.write_text(content, encoding="utf-8")
+        return root
+
+    def findings(self, root):
+        return {(f.kind, f.path, f.line) for f in check.check(root)}
+
+    def test_single_component_all_tagged_is_clean(self):
+        root = self.make_repo({"REQUIREMENTS.md": SINGLE, "src/T.java": '@Tag("req:F1.1")'})
+        self.assertEqual(check.check(root), [])
+
+    def test_gap_for_untagged_statement(self):
+        root = self.make_repo({"REQUIREMENTS.md": SINGLE, "src/T.java": "class T {}"})
+        self.assertEqual(self.findings(root), {("gap", "REQUIREMENTS.md", 7)})
+
+    def test_unknown_tag_id(self):
+        root = self.make_repo({"REQUIREMENTS.md": SINGLE, "src/T.java": '@Tag("req:F9.9")\n@Tag("req:F1.1")'})
+        self.assertEqual(self.findings(root), {("unknown-id", "src/T.java", 1)})
+
+    def test_malformed_tag(self):
+        root = self.make_repo({"REQUIREMENTS.md": SINGLE, "src/T.java": '@Tag("req:F1")\n@Tag("req:F1.1")'})
+        self.assertEqual(self.findings(root), {("malformed-id", "src/T.java", 1)})
+
+    def test_bare_id_in_mapped_repo(self):
+        root = self.make_repo({
+            "REQUIREMENTS-MAP.md": "# Requirements Map\n\n## Components\n\n- [outbox](./outbox/REQUIREMENTS.md): sends\n",
+            "outbox/REQUIREMENTS.md": SINGLE,
+            "src/T.java": '@Tag("req:F1.1")\n@Tag("req:outbox/F1.1")',
+        })
+        self.assertEqual(self.findings(root), {("prefix-mismatch", "src/T.java", 1)})
+
+    def test_prefixed_id_without_map(self):
+        root = self.make_repo({"REQUIREMENTS.md": SINGLE, "src/T.java": '@Tag("req:outbox/F1.1")\n@Tag("req:F1.1")'})
+        self.assertEqual(self.findings(root), {("prefix-mismatch", "src/T.java", 1)})
+
+    def test_marker_without_tag_is_not_failing(self):
+        root = self.make_repo({"REQUIREMENTS.md": MARKED, "src/T.java": "class T {}"})
+        self.assertEqual(self.findings(root), {("verified-by", "REQUIREMENTS.md", 7)})
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(check.main([str(root)]), 0)
+
+    def test_marker_and_tag_is_error(self):
+        root = self.make_repo({"REQUIREMENTS.md": MARKED, "src/T.java": '@Tag("req:F1.1")'})
+        self.assertEqual(self.findings(root), {("marker-and-tag", "REQUIREMENTS.md", 7)})
+
+    def test_no_requirements_is_empty_scan(self):
+        root = self.make_repo({"src/T.java": "class T {}"})
+        self.assertEqual(self.findings(root), {("empty-scan", ".", 0)})
+
+    def test_no_source_files_is_empty_scan(self):
+        root = self.make_repo({"REQUIREMENTS.md": SINGLE})
+        self.assertEqual(self.findings(root), {("empty-scan", ".", 0), ("gap", "REQUIREMENTS.md", 7)})
+
+    def test_markdown_and_skipped_dirs_not_scanned(self):
+        tag = '@Tag("req:F1.1")'
+        files = {"REQUIREMENTS.md": SINGLE, "README.md": tag, "src/T.java": "class T {}"}
+        for skipped in (".git", "target", "build", "dist", "node_modules", ".venv"):
+            files[f"{skipped}/X.java"] = tag
+        root = self.make_repo(files)
+        self.assertEqual(self.findings(root), {("gap", "REQUIREMENTS.md", 7)})
+
+    def test_missing_component_file(self):
+        root = self.make_repo({
+            "REQUIREMENTS-MAP.md": (
+                "# Requirements Map\n\n## Components\n\n"
+                "- [outbox](./outbox/REQUIREMENTS.md): sends\n"
+                "- [inbox](./inbox/REQUIREMENTS.md): receives\n"
+            ),
+            "outbox/REQUIREMENTS.md": SINGLE,
+            "src/T.java": '@Tag("req:outbox/F1.1")',
+        })
+        self.assertEqual(self.findings(root), {("missing-component", "REQUIREMENTS-MAP.md", 6)})
+
+    def test_duplicate_id(self):
+        root = self.make_repo({
+            "REQUIREMENTS.md": SINGLE + "- F1.1: When a, the outbox shall b.\n",
+            "src/T.java": '@Tag("req:F1.1")',
+        })
+        self.assertEqual(self.findings(root), {("duplicate-id", "REQUIREMENTS.md", 8)})
+
+    def test_ids_outside_statement_lines_ignored(self):
+        requirements = (
+            "# Outbox\n\n## Interface\n\n- F1.4: not a requirement\n\n"
+            "## Functional requirements\n\n### F1: Send\n\n- F1.1: When x, the outbox shall y.\n\n"
+            "## References\n\n- [CloudEvents](https://cloudevents.io): event shape (governs F1.3)\n- F1.5: not a requirement\n"
+        )
+        root = self.make_repo({"REQUIREMENTS.md": requirements, "src/T.java": '@Tag("req:F1.1")'})
+        self.assertEqual(check.check(root), [])
+
+    def test_system_component(self):
+        root = self.make_repo({
+            "REQUIREMENTS-MAP.md": (
+                "# Requirements Map\n\n## Components\n\n"
+                "- [system](./REQUIREMENTS.md): spans components\n"
+                "- [outbox](./outbox/REQUIREMENTS.md): sends\n"
+            ),
+            "REQUIREMENTS.md": SYSTEM,
+            "outbox/REQUIREMENTS.md": SINGLE,
+            "src/T.java": '@Tag("req:system/Q1.1")\n@Tag("req:outbox/F1.1")',
+        })
+        self.assertEqual(check.check(root), [])
+
+    def test_non_utf8_file_skipped(self):
+        root = self.make_repo({
+            "REQUIREMENTS.md": SINGLE,
+            "src/T.java": '@Tag("req:F1.1")',
+            "src/bin.dat": b"\xff\xfe",
+        })
+        self.assertEqual(check.check(root), [])
+
+    def test_map_entry_outside_root_is_missing_component(self):
+        outside = self.make_repo({"REQUIREMENTS.md": SINGLE})
+        root = self.make_repo({
+            "REQUIREMENTS-MAP.md": (
+                "# Requirements Map\n\n## Components\n\n"
+                "- [outbox](./outbox/REQUIREMENTS.md): sends\n"
+                f"- [other]({outside}/REQUIREMENTS.md): elsewhere\n"
+            ),
+            "outbox/REQUIREMENTS.md": SINGLE,
+            "src/T.java": '@Tag("req:outbox/F1.1")',
+        })
+        self.assertEqual(self.findings(root), {("missing-component", "REQUIREMENTS-MAP.md", 6)})
+
+    def test_symlinked_component_outside_root_is_missing_component(self):
+        outside = self.make_repo({"REQUIREMENTS.md": SINGLE})
+        root = self.make_repo({
+            "REQUIREMENTS-MAP.md": "# Requirements Map\n\n## Components\n\n- [outbox](./outbox/REQUIREMENTS.md): sends\n",
+            "src/T.java": '@Tag("req:outbox/F1.1")',
+        })
+        (root / "outbox").mkdir()
+        (root / "outbox" / "REQUIREMENTS.md").symlink_to(outside / "REQUIREMENTS.md")
+        self.assertEqual(self.findings(root), {
+            ("missing-component", "REQUIREMENTS-MAP.md", 5), ("empty-scan", ".", 0), ("unknown-id", "src/T.java", 1),
+        })
+
+    def test_non_utf8_requirements_file_is_unreadable(self):
+        root = self.make_repo({"REQUIREMENTS.md": b"\xff\xfe# Outbox", "src/T.java": "class T {}"})
+        self.assertEqual(self.findings(root), {("unreadable", "REQUIREMENTS.md", 0), ("empty-scan", ".", 0)})
+
+    def test_non_utf8_map_is_unreadable(self):
+        root = self.make_repo({"REQUIREMENTS-MAP.md": b"\xff\xfe# Map", "src/T.java": "class T {}"})
+        self.assertEqual(self.findings(root), {("unreadable", "REQUIREMENTS-MAP.md", 0), ("empty-scan", ".", 0)})
+
+    def test_section_heading_case_is_ignored(self):
+        requirements = SINGLE.replace("## Functional requirements", "## Functional Requirements")
+        root = self.make_repo({"REQUIREMENTS.md": requirements, "src/T.java": "class T {}"})
+        self.assertEqual(self.findings(root), {("gap", "REQUIREMENTS.md", 7)})
+
+    def test_mapped_component_without_statements_is_empty_scan(self):
+        root = self.make_repo({
+            "REQUIREMENTS-MAP.md": (
+                "# Requirements Map\n\n## Components\n\n"
+                "- [outbox](./outbox/REQUIREMENTS.md): sends\n"
+                "- [inbox](./inbox/REQUIREMENTS.md): receives\n"
+            ),
+            "outbox/REQUIREMENTS.md": SINGLE,
+            "inbox/REQUIREMENTS.md": "# Inbox\n",
+            "src/T.java": '@Tag("req:outbox/F1.1")',
+        })
+        self.assertEqual(self.findings(root), {("empty-scan", "inbox/REQUIREMENTS.md", 0)})
+
+    def test_root_file_not_in_map_is_missing_component(self):
+        root = self.make_repo({
+            "REQUIREMENTS-MAP.md": "# Requirements Map\n\n## Components\n\n- [outbox](./outbox/REQUIREMENTS.md): sends\n",
+            "REQUIREMENTS.md": SYSTEM,
+            "outbox/REQUIREMENTS.md": SINGLE,
+            "src/T.java": '@Tag("req:outbox/F1.1")',
+        })
+        self.assertEqual(self.findings(root), {("missing-component", "REQUIREMENTS-MAP.md", 0)})
+
+    def test_duplicate_component_name(self):
+        root = self.make_repo({
+            "REQUIREMENTS-MAP.md": (
+                "# Requirements Map\n\n## Components\n\n"
+                "- [outbox](./outbox/REQUIREMENTS.md): sends\n"
+                "- [outbox](./inbox/REQUIREMENTS.md): receives\n"
+            ),
+            "outbox/REQUIREMENTS.md": SINGLE,
+            "inbox/REQUIREMENTS.md": SINGLE,
+            "src/T.java": '@Tag("req:outbox/F1.1")',
+        })
+        self.assertEqual(self.findings(root), {("duplicate-component", "REQUIREMENTS-MAP.md", 6)})
+
+    def test_dot_and_report_dirs_not_scanned(self):
+        tag = '@Tag("req:F1.1")'
+        files = {"REQUIREMENTS.md": SINGLE, "src/T.java": "class T {}"}
+        for skipped in (".claude/worktrees/b/src", ".agents/skills/requirements", "playwright-report", "test-results", "coverage"):
+            files[f"{skipped}/X.java"] = tag
+        root = self.make_repo(files)
+        self.assertEqual(self.findings(root), {("gap", "REQUIREMENTS.md", 7)})
+
+    def test_main_exit_codes(self):
+        clean = self.make_repo({"REQUIREMENTS.md": SINGLE, "src/T.java": '@Tag("req:F1.1")'})
+        gap = self.make_repo({"REQUIREMENTS.md": SINGLE, "src/T.java": "class T {}"})
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(check.main([str(clean)]), 0)
+        self.assertRegex(out.getvalue().splitlines()[-1], r"^\d+ requirements, \d+ tags, \d+ findings$")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(check.main([str(gap)]), 1)
+        lines = out.getvalue().splitlines()
+        self.assertTrue(re.match(r"^gap: REQUIREMENTS\.md:7: ", lines[0]), lines[0])
+        self.assertEqual(lines[-1], "1 requirements, 0 tags, 1 findings")
+
+
+if __name__ == "__main__":
+    unittest.main()

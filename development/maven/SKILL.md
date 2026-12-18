@@ -1,37 +1,42 @@
 ---
 name: maven
 description: >
-  Maven best practices. Use this skill when editing Maven build files (`pom.xml`).
+  Maven best practices. Use when you edit Maven build files (`pom.xml`).
 ---
 
-# Apache Maven standards
+# Maven
 
 ## Structure
 
-- Single `pom.xml` at project root for single-module projects.
-- Multi-module: parent POM manages versions and plugin configuration only; no build logic or dependencies in the parent.
-- Use a BOM (`<dependencyManagement>`) to centralise dependency versions.
+- A project with one module has one `pom.xml` at the project root.
+- A project with several modules has a parent POM. The parent POM manages only versions and
+  plugin configuration. Do not put build logic or dependencies in the parent POM.
+- Use a BOM (`<dependencyManagement>`) to keep the dependency versions in one location.
 
 ## Dependencies
 
 - Declare test-scoped dependencies with `<scope>test</scope>`.
-- Define all dependency versions in `<properties>` - never inline in `<dependency>`.
-- Do not pin a version that is already governed by an imported BOM; let the BOM control it.
+- Never write a version in `<dependency>`.
+- Do not pin a version that an imported BOM already controls. Let the BOM control the version.
 
 ## Plugins
 
-- Pin all plugin versions explicitly in `<build><pluginManagement>` - never rely on Maven default versions
-- Plugin configuration belongs in `<pluginManagement>`, not inline per-module.
-- Required plugins for every project:
+- Pin all plugin versions explicitly in `<build><pluginManagement>`. Never use the default
+  versions of Maven.
+- Put plugin configuration in `<pluginManagement>`, not in each module.
+- Each project must have these plugins:
 
 | Plugin | Purpose |
 |--------|---------|
-| `maven-compiler-plugin` | Enforces Java version and compiler flags |
+| `maven-compiler-plugin` | Enforces the Java version and the compiler flags |
 | `maven-surefire-plugin` | Runs unit tests (`*Test`) |
-| `maven-failsafe-plugin` | Runs integration tests (`*IT`); bound to `verify` |
+| `maven-failsafe-plugin` | Runs integration tests. Bound to `verify`. |
 | `spotless-maven-plugin` | Formats code |
-| `maven-enforcer-plugin` | Enforces Java version, Maven version, and no banned dependencies |
-| `jacoco-maven-plugin`   | Measures and enforces test coverage thresholds  |
+| `maven-enforcer-plugin` | Enforces the Java version and the Maven version. Prevents banned dependencies. |
+| `jacoco-maven-plugin`   | Measures test coverage and enforces its thresholds |
+| `maven-checkstyle-plugin` | Checks the code style with Checkstyle |
+| `maven-pmd-plugin` | Finds code problems with PMD |
+| `spotbugs-maven-plugin` | Finds bug patterns with SpotBugs |
 
 ## Properties
 
@@ -39,8 +44,41 @@ description: >
 - Java version: `<maven.compiler.release>25</maven.compiler.release>`.
 - Encoding: `<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>`.
 
+## Testcontainers images
+
+- Pin each image to an exact tag (`postgres:17.2-alpine`). Never use a floating tag (`latest`,
+  `17`, `17-alpine`).
+- Define the image only in a property of the parent POM. Never write the image or its tag in a
+  test.
+- Pass the property to the tests through Failsafe:
+
+```xml
+<!-- parent POM -->
+<properties>
+  <postgres.image>postgres:17.2-alpine</postgres.image>
+</properties>
+...
+<pluginManagement>
+  <plugins>
+    <plugin>
+      <artifactId>maven-failsafe-plugin</artifactId>
+      <configuration>
+        <systemPropertyVariables>
+          <postgres.image>${postgres.image}</postgres.image>
+        </systemPropertyVariables>
+      </configuration>
+    </plugin>
+  </plugins>
+</pluginManagement>
+```
+
+```java
+new PostgreSQLContainer<>(DockerImageName.parse(System.getProperty("postgres.image")))
+```
+
 ## Profiles
 
-- Profiles for environment or build-variant concerns only - e.g. `native`, `docker-push`.
-- A profile must never alter dependency versions or change test scope.
-- Profiles are opt-in (`-P<name>`) - the default build must succeed without any profile active.
+- Use profiles only for environments or build variants, for example `native` or `docker-push`.
+- A profile must never change dependency versions or the test scope.
+- A profile is active only when you select it (`-P<name>`). The default build must succeed when
+  no profile is active.

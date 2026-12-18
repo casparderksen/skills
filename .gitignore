@@ -1,0 +1,6 @@
+docs/superpowers/
+__pycache__/
+.claude/
+.cc-writes/
+*-workspace/
+evals/

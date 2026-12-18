@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Check that every requirement has a tagged test, and that every tag names a requirement.
+
+Run from the repository root: python3 check-requirements.py [root]
+Exit code 0 when no failing finding, 1 otherwise. Python 3 standard library only.
+"""
+import os
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Finding:
+    kind: str
+    path: str
+    line: int
+    message: str
+
+
+FAILING_KINDS = {
+    "gap", "unknown-id", "malformed-id", "prefix-mismatch", "marker-and-tag",
+    "duplicate-id", "missing-component", "duplicate-component", "unreadable", "empty-scan",
+}
+# "verified-by" is reported so that marked statements stay visible; it never fails.
+
+MAP_FILE = "REQUIREMENTS-MAP.md"
+REQUIREMENTS_FILE = "REQUIREMENTS.md"
+# Directories whose name starts with "." are skipped too: they hold tool state, installed skills, and worktrees.
+SKIPPED_DIRS = {"target", "build", "dist", "node_modules", "coverage", "playwright-report", "test-results"}
+REQUIREMENT_SECTIONS = {"## functional requirements", "## quality requirements", "## constraints"}
+
+STATEMENT = re.compile(r"^- ([FQC]\d+\.\d+): ")
+MARKER = re.compile(r"_\(verified by: (?:inspection|analysis|demonstration)\)_")
+MAP_ENTRY = re.compile(r"^- \[([^\]]+)\]\(([^)]+)\)")
+TAG = re.compile(r"req:([^\s\"'`)\]]+)")
+VALID_TAG = re.compile(r"^(?:([a-z0-9-]+)/)?([FQC]\d+\.\d+)$")
+
+
+@dataclass(frozen=True)
+class _Requirement:
+    path: str
+    line: int
+    marked: bool
+
+
+def _read_lines(path: Path, relative: str, findings: list):
+    """Return the lines of a UTF-8 file, or None after an "unreadable" finding."""
+    try:
+        return path.read_text(encoding="utf-8").splitlines()
+    except (UnicodeDecodeError, OSError) as error:
+        findings.append(Finding("unreadable", relative, 0, f"cannot read as UTF-8: {error}"))
+        return None
+
+
+def _read_components(root: Path, findings: list) -> tuple:
+    """Return (mapped, {component name or None: requirements file path})."""
+    map_path = root / MAP_FILE
+    single = root / REQUIREMENTS_FILE
+    if not map_path.is_file():
+        return False, ({None: single} if single.is_file() else {})
+    lines = _read_lines(map_path, MAP_FILE, findings)
+    if lines is None:
+        return True, {}
+    components = {}
+    for number, text in enumerate(lines, start=1):
+        entry = MAP_ENTRY.match(text)
+        if not entry:
+            continue
+        name, target = entry.groups()
+        path = (root / target).resolve()
+        if not path.is_relative_to(root):
+            findings.append(Finding("missing-component", MAP_FILE, number, f"{name}: {target} is outside the repository"))
+        elif not path.is_file():
+            findings.append(Finding("missing-component", MAP_FILE, number, f"{name}: {target} does not exist"))
+        elif name in components:
+            findings.append(Finding("duplicate-component", MAP_FILE, number, f"{name} is already listed"))
+        else:
+            components[name] = path
+    if single.is_file() and single.resolve() not in components.values():
+        findings.append(Finding("missing-component", MAP_FILE, 0, f"{REQUIREMENTS_FILE} is not listed as [system]"))
+    return True, components
+
+
+def _read_requirements(root: Path, components: dict, mapped: bool, findings: list) -> dict:
+    """Return {(component, id): _Requirement} for every statement line in a requirement section."""
+    requirements = {}
+    for component, path in components.items():
+        relative = path.relative_to(root).as_posix()
+        lines = _read_lines(path, relative, findings)
+        if lines is None:
+            continue
+        before = len(requirements)
+        section = None
+        for number, text in enumerate(lines, start=1):
+            if text.startswith("## "):
+                section = text.rstrip().lower()
+                continue
+            statement = STATEMENT.match(text)
+            if section not in REQUIREMENT_SECTIONS or not statement:
+                continue
+            key = (component, statement.group(1))
+            if key in requirements:
+                findings.append(Finding("duplicate-id", relative, number, f"{_label(key)} is already defined"))
+                continue
+            requirements[key] = _Requirement(relative, number, bool(MARKER.search(text)))
+        if mapped and len(requirements) == before:
+            findings.append(Finding("empty-scan", relative, 0, f"no requirements found in {component}"))
+    return requirements
+
+
+def _source_files(root: Path):
+    for directory, subdirectories, files in os.walk(root):
+        subdirectories[:] = sorted(d for d in subdirectories if d not in SKIPPED_DIRS and not d.startswith("."))
+        for name in sorted(files):
+            if not name.endswith(".md"):
+                yield Path(directory) / name
+
+
+def _label(key: tuple) -> str:
+    component, identifier = key
+    return identifier if component is None else f"{component}/{identifier}"
+
+
+def _scan(root: Path):
+    """Return (number of files scanned, list of (path, line, token))."""
+    scanned, tags = 0, []
+    for path in _source_files(root):
+        try:
+            text = path.read_bytes().decode("utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        scanned += 1
+        relative = path.relative_to(root).as_posix()
+        for number, line in enumerate(text.splitlines(), start=1):
+            for match in TAG.finditer(line):
+                tags.append((relative, number, match.group(1)))
+    return scanned, tags
+
+
+def _check(root: Path) -> tuple:
+    root = root.resolve()
+    findings = []
+    mapped, components = _read_components(root, findings)
+    requirements = _read_requirements(root, components, mapped, findings)
+    scanned, tags = _scan(root)
+    if not requirements:
+        findings.append(Finding("empty-scan", ".", 0, "no requirements found"))
+    if scanned == 0:
+        findings.append(Finding("empty-scan", ".", 0, "no source files scanned"))
+
+    tagged = set()
+    for path, number, token in tags:
+        valid = VALID_TAG.match(token)
+        if not valid:
+            findings.append(Finding("malformed-id", path, number, f"req:{token} is not a requirement id"))
+            continue
+        component, identifier = valid.groups()
+        if mapped and component is None:
+            findings.append(Finding("prefix-mismatch", path, number, f"req:{token} needs a component prefix"))
+            continue
+        if not mapped and component is not None:
+            findings.append(Finding("prefix-mismatch", path, number, f"req:{token} has a prefix but there is no {MAP_FILE}"))
+            continue
+        key = (component, identifier)
+        if key not in requirements:
+            findings.append(Finding("unknown-id", path, number, f"req:{token} names no requirement"))
+            continue
+        tagged.add(key)
+
+    for key, requirement in requirements.items():
+        if requirement.marked and key in tagged:
+            findings.append(Finding("marker-and-tag", requirement.path, requirement.line,
+                                    f"{_label(key)} has a verification marker and a test tag"))
+        elif requirement.marked:
+            findings.append(Finding("verified-by", requirement.path, requirement.line,
+                                    f"{_label(key)} is verified without a test"))
+        elif key not in tagged:
+            findings.append(Finding("gap", requirement.path, requirement.line, f"{_label(key)} has no tagged test"))
+
+    findings.sort(key=lambda f: (f.path, f.line, f.kind))
+    return findings, len(requirements), len(tags)
+
+
+def check(root: Path) -> list[Finding]:
+    return _check(Path(root))[0]
+
+
+def main(argv: list[str]) -> int:
+    root = Path(argv[0]) if argv else Path(".")
+    findings, requirement_count, tag_count = _check(root)
+    for finding in findings:
+        print(f"{finding.kind}: {finding.path}:{finding.line}: {finding.message}")
+    print(f"{requirement_count} requirements, {tag_count} tags, {len(findings)} findings")
+    return 1 if any(f.kind in FAILING_KINDS for f in findings) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
