@@ -38,6 +38,23 @@ description: >
 | `maven-pmd-plugin` | Finds code problems with PMD |
 | `spotbugs-maven-plugin` | Finds bug patterns with SpotBugs |
 
+- Pin the Checkstyle engine as a dependency of `maven-checkstyle-plugin`, in a
+  `checkstyle.version` property. The default engine of the plugin (9.3) cannot parse record
+  patterns or `when` guards.
+
+```xml
+<plugin>
+  <artifactId>maven-checkstyle-plugin</artifactId>
+  <dependencies>
+    <dependency>
+      <groupId>com.puppycrawl.tools</groupId>
+      <artifactId>checkstyle</artifactId>
+      <version>${checkstyle.version}</version>
+    </dependency>
+  </dependencies>
+</plugin>
+```
+
 ## Properties
 
 - Define all reusable values (versions, paths, flags) in `<properties>`.
