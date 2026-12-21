@@ -49,6 +49,7 @@ npx install skills@latest add casparderksen/skills --skill <skill> ...
 - [java](development/java/SKILL.md) — Modern Java idioms and conventions: records, sealed classes, pattern matching, null safety, streams, immutability, Checkstyle/PMD/SpotBugs compliance. Triggers on any Java code output.
 - [java-code-quality-review](development/java-code-quality-review/SKILL.md) — Full design and code quality review of Java projects against the `software-design`, `java`, and `maven` skills, the ADRs, and the glossary. Produces severity-ranked findings with file locations.
 - [maven](development/maven/SKILL.md) — Maven build conventions: dependency version management, plugin configuration, required plugins, Testcontainers image pinning, profiles. Triggers on `pom.xml` edits.
+- [database-migrations](development/database-migrations/SKILL.md) — Flyway migrations and hand-written DDL: versions, expand-and-contract changes, names, column types, constraints, indexes, and the ORM schema setting, with dialect references for PostgreSQL, Oracle, SQL Server, and MySQL. Triggers on migration files, DDL, and schema configuration.
 
 ### Recommended companions
 
