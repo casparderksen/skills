@@ -165,8 +165,10 @@ public record CreateOrderCommand(String customerId, List<String> itemIds) {
 
 ## Logging
 
-- Log with SLF4J: `private static final Logger LOGGER = LoggerFactory.getLogger(Foo.class);`.
-  Exception: Quarkus extension modules use JBoss Logging (`org.jboss.logging.Logger`).
+- Applications log with SLF4J:
+  `private static final Logger LOGGER = LoggerFactory.getLogger(Foo.class);`.
+- A Quarkus extension project logs with JBoss Logging (`org.jboss.logging.Logger`), in all its
+  modules, also in its shared jars.
 - Use `{}` placeholders, not `+` or `String.format`. Pass the exception as the last argument:
   `LOGGER.warn("Cannot save order {}", orderId, ex);`.
 
