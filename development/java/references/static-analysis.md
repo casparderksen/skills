@@ -10,5 +10,3 @@ fix the root cause:
    annotation.
 3. Suppress one rule on the smallest element (statement, method, or constructor). Never
    suppress on the class.
-
-Remedy 5 in `spotbugs.md` needs no consent.

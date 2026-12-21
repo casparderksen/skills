@@ -18,7 +18,7 @@ immutable. Use the first remedy that fits:
    not only impossible. Only in this case is `@SuppressFBWarnings("EI_EXPOSE_REP2")` correct. Put
    it on the constructor, never on the class. Name the types in the justification.
 
-For all remedies except remedy 5, `@SuppressFBWarnings` follows the consent rule in
+Except for a shared instance, `@SuppressFBWarnings` follows the consent rule in
 `static-analysis.md`. Never add an `excludeFilterFile` entry. The warning is correct. Only the
 risk is not visible yet.
 
