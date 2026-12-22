@@ -171,6 +171,8 @@ public record CreateOrderCommand(String customerId, List<String> itemIds) {
   modules, also in its shared jars.
 - Use `{}` placeholders, not `+` or `String.format`. Pass the exception as the last argument:
   `LOGGER.warn("Cannot save order {}", orderId, ex);`.
+- Log a failure once, at `warn` or `error`, where it is handled. Code that throws it to the
+  caller logs it at `debug` at most.
 
 ## General
 
