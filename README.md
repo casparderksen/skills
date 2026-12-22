@@ -50,6 +50,7 @@ npx install skills@latest add casparderksen/skills --skill <skill> ...
 - [java-code-quality-review](development/java-code-quality-review/SKILL.md) — Full design and code quality review of Java projects against the `software-design`, `java`, and `maven` skills, the ADRs, and the glossary. Produces severity-ranked findings with file locations.
 - [maven](development/maven/SKILL.md) — Maven build conventions: dependency version management, plugin configuration, required plugins, Testcontainers image pinning, profiles. Triggers on `pom.xml` edits.
 - [database-migrations](development/database-migrations/SKILL.md) — Flyway migrations and hand-written DDL: versions, expand-and-contract changes, names, column types, constraints, indexes, and the ORM schema setting, with dialect references for PostgreSQL, Oracle, SQL Server, and MySQL. Triggers on migration files, DDL, and schema configuration.
+- [emfatic](development/emfatic/SKILL.md) — Write and review [Emfatic](https://eclipse.dev/emfatic/) models (`.emf`), the textual syntax of EMF Ecore: syntax, type resolution, containment and opposites, and the keys of the `Ecore`, `GenModel`, and `ExtendedMetaData` annotations. Includes a checker script (Python, no dependencies) for syntax errors and for mistakes that Emfatic does not report, such as an empty package or a type that does not resolve. A reference explains how to compile a model with the Emfatic 1.1.0 library in Java. Based on the Emfatic language reference and the sources of Emfatic 1.1.0 and EMF.
 
 ### Recommended companions
 
@@ -159,6 +160,13 @@ without a review.
   file. Its rules come from `software-design`, `java`, and `maven`, which apply automatically
   when you write code.
 - `maven`: Triggers automatically when you edit a `pom.xml`.
+- `emfatic`: Triggers automatically when you write, read, or review a `.emf` file, design an
+  Ecore metamodel, or debug an Ecore model that Emfatic generates. It has two modes: write
+  and review. A review also debugs a model. It does not change the model unless you ask.
+
+  To run the checker yourself, run
+  `python3 <skill directory>/scripts/check-emfatic.py <file.emf | directory> ...`. The exit
+  code is non-zero when the checker finds an error.
 
 ## AI disclosure
 
