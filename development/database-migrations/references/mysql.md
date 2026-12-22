@@ -19,8 +19,8 @@ These rules apply to MySQL 8.0+ with InnoDB.
 ## Transactions
 
 - Each DDL statement commits. A migration that fails halfway stays partly applied, and Flyway
-  cannot roll it back. Keep few DDL statements in each migration. After a failure, undo the
-  applied statements by hand, then run `flyway repair`.
+  cannot roll it back. Keep few DDL statements in each migration. After a failure, tell the user
+  which statements the migration applied. Do not change the database yourself.
 
 ## Compatible changes
 
