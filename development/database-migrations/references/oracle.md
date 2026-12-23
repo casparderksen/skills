@@ -7,9 +7,8 @@ These rules apply to Oracle 19c and later.
 - Generated key: `NUMBER(19) GENERATED ALWAYS AS IDENTITY`, or `RAW(16)` for a UUID. Never a
   sequence with a trigger. When the order of the ids must follow the order of the inserts, add
   `(ORDER)`. Without it, each RAC instance caches its own range of ids.
-- Point in time: `TIMESTAMP WITH TIME ZONE`. Never `DATE` or `TIMESTAMP` for a point in time:
-  they have no time zone. Do not use `TIMESTAMP WITH LOCAL TIME ZONE`: its value depends on the
-  session.
+- Point in time: `TIMESTAMP WITH TIME ZONE`. Never `DATE` or `TIMESTAMP` (no time zone), or
+  `TIMESTAMP WITH LOCAL TIME ZONE` (its value depends on the session).
 - Text: `VARCHAR2(n CHAR)`. `CHAR` makes `n` count characters, not bytes. The column still holds
   at most 4000 bytes, unless `MAX_STRING_SIZE` is `EXTENDED`. In `AL32UTF8`, a character takes
   up to 4 bytes. Use `CLOB` for longer text. Never `VARCHAR` or `LONG`.
@@ -30,9 +29,9 @@ These rules apply to Oracle 19c and later.
 
 ## Transactions
 
-- Each DDL statement commits. A migration that fails halfway stays partly applied, and Flyway
-  cannot roll it back. Keep few DDL statements in each migration. After a failure, tell the user
-  which statements the migration applied. Do not change the database yourself.
+- Each DDL statement commits, so Flyway cannot roll back a migration that fails halfway. Keep
+  few DDL statements in each migration. After a failure, tell the user which statements applied.
+  Do not change the database yourself.
 
 ## Compatible changes
 

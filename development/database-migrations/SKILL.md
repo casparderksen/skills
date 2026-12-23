@@ -13,8 +13,8 @@ description: >
 
 ## Dialect
 
-Find the production DBMS: the JDBC URL, the driver dependency, or the Testcontainers image.
-Then read its reference:
+Find the production DBMS (JDBC URL, driver dependency, or Testcontainers image) and read its
+reference:
 
 - PostgreSQL: `references/postgresql.md`
 - Oracle: `references/oracle.md`
@@ -25,8 +25,8 @@ For another DBMS, apply only the rules in this file.
 
 ## Source of the schema
 
-- The migrations are the only source of the schema. A schema change starts in a migration. Then
-  the entity or record follows.
+- Migrations are the only source of the schema. Change the migration first, then the entity or
+  record.
 - The ORM never creates or updates the schema, in any profile. Set the strategy explicitly to
   `validate`: Quarkus `quarkus.hibernate-orm.schema-management.strategy`, Spring
   `spring.jpa.hibernate.ddl-auto`. If it is not set, Quarkus Dev Services use `drop-and-create`.
@@ -37,32 +37,31 @@ For another DBMS, apply only the rules in this file.
   Without it, Hibernate inserts the child with a null foreign key.
 - Write DDL for the production DBMS. Tests run against the same DBMS and version
   (Testcontainers or Dev Services).
-- Only the dev profile may use H2, with its own migration set. Change it in the same commit as
-  the production set. No other profile uses H2.
+- Only the dev profile may use H2, with its own migration set, changed in the same commit as the
+  production set.
 
 ## Versions
 
 - Use the version scheme of the project: sequential (`V12__order_add_tracking_number.sql`) or
   timestamp (`V202612211430__order_add_tracking_number.sql`). If the project has no migrations
   yet, ask the user.
-- Before the first release, keep one initial migration script. Merge each schema change into it.
-- After the first release: one change per migration.
-- Never edit, renumber, or delete a released migration. Flyway compares checksums and fails. Fix
-  a released migration with a new migration.
+- Before the first release, merge each schema change into one initial migration. After it, one
+  change per migration.
+- Never edit, renumber, or delete a released migration: Flyway checksums then fail. Fix it with a
+  new migration.
 - Give an unreleased migration a new version when another branch merges the same version first.
 - Never enable Flyway `clean` outside tests.
 
 ## Compatible changes
 
-The old and the new application version run on the same schema during a deployment.
+During a deployment, the old and the new application version share the schema.
 
-- In a major version, migrations only add: tables, columns, and indexes. Never drop or rename.
+- In a major version, migrations only add tables, columns, and indexes. Never drop or rename.
 - Add a column to an existing table as nullable, or with a constant default.
 - To rename or remove: add the new structure, write to both, backfill, read from the new one.
   Drop the old structure in the next major version.
-- To make an existing column `NOT NULL`: backfill first. Then follow the reference of the DBMS.
-- Create an index on a large table without a lock on writes. The reference of the DBMS shows
-  how.
+- To make an existing column `NOT NULL`: backfill, then follow the DBMS reference.
+- Create an index on a large table without a lock on writes, as the DBMS reference shows.
 
 ## Names
 
@@ -74,13 +73,13 @@ The old and the new application version run on the same schema during a deployme
 
 ## Types
 
-- Use the types in the reference of the DBMS.
+- Use the types in the DBMS reference.
 - Point in time: a type with a time zone, or values in UTC. Never local time.
 - Money and exact decimals: a fixed-point decimal type. Never a floating-point type.
 - Closed set of values: a text column with `CHECK (col IN (...))` of the Java enum `name()`
   values. Never the ordinal. Never a native `ENUM` type.
-- Keys, ids, and tokens compare exactly. Where the default collation ignores case, give these
-  columns a binary collation. The reference of the DBMS names it.
+- Keys, ids, and tokens compare exactly. Where the default collation ignores case, give them the
+  binary collation that the DBMS reference names.
 
 ## Constraints and indexes
 

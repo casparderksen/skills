@@ -7,8 +7,8 @@
 - Point in time: `DATETIMEOFFSET`. Never `DATETIME` or `SMALLDATETIME`.
 - Text: `NVARCHAR(n)` for a length limit of the domain, or for a column that you index.
   `NVARCHAR(MAX)` otherwise. Never `TEXT` or `NTEXT`: they are deprecated.
-- Use `NVARCHAR`, not `VARCHAR`. The JDBC driver sends strings as `NVARCHAR` by default. On a
-  `VARCHAR` column, the comparison needs `CONVERT_IMPLICIT`, and the index seek is lost.
+- Use `NVARCHAR`, not `VARCHAR`: the JDBC driver sends strings as `NVARCHAR`. On a `VARCHAR`
+  column, the comparison needs `CONVERT_IMPLICIT`, and the index seek is lost.
 - Exact comparison (keys, ids, tokens): add `COLLATE Latin1_General_100_BIN2`. The default
   collation ignores case. Each collation ignores trailing spaces, so reject them in the
   application.

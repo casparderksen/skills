@@ -18,8 +18,8 @@
 - To make an existing column `NOT NULL`: backfill, add `CHECK (col IS NOT NULL) NOT VALID`,
   then `VALIDATE CONSTRAINT`, then `SET NOT NULL` (PostgreSQL 12+ skips the full scan).
 - Create an index on a large table with `CREATE INDEX CONCURRENTLY`, alone in its migration. It
-  cannot run in a transaction. After a failure, an `INVALID` index stays. Tell the user. Do not
-  change the database yourself.
+  cannot run in a transaction. A failure leaves an `INVALID` index: tell the user. Do not change
+  the database yourself.
 
 ## Indexes
 
