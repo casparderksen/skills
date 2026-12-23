@@ -30,9 +30,11 @@ For another DBMS, apply only the rules in this file.
 - The ORM never creates or updates the schema, in any profile. Set the strategy explicitly to
   `validate`: Quarkus `quarkus.hibernate-orm.schema-management.strategy`, Spring
   `spring.jpa.hibernate.ddl-auto`. If it is not set, Quarkus Dev Services use `drop-and-create`.
-- Do not put schema details in JPA annotations: `length`, `unique`, `columnDefinition`,
-  `@Index`, `@UniqueConstraint`. Only schema generation reads them, so they are an unchecked
-  second copy.
+- Do not put schema details in JPA annotations: `length`, `nullable`, `unique`,
+  `columnDefinition`, `@Index`, `@UniqueConstraint`. Only schema generation reads them, so they
+  are an unchecked second copy. With Bean Validation, mark a required value `@NotNull`.
+  Exception: keep `nullable = false` on the `@JoinColumn` of a unidirectional `@OneToMany`.
+  Without it, Hibernate inserts the child with a null foreign key.
 - Write DDL for the production DBMS. Tests run against the same DBMS and version
   (Testcontainers or Dev Services).
 - Only the dev profile may use H2, with its own migration set. Change it in the same commit as
