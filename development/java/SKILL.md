@@ -17,13 +17,14 @@ description: >
 
 - Use records for immutable data carriers: DTOs, value objects, commands, and queries. Prefer
   them to Lombok `@Value` and hand-written immutable classes.
-- Do not put mutable state or setters in records.
-- Use compact constructors only for validation, defensive copies, and an empty default for an
-  absent collection.
-- If two or more readers run different logic when a component is absent, or components are
-  absent together, use a sealed interface or a nested record, not a `@Nullable` component.
-- Never make a collection component `@Nullable`.
-- Repeat `@Nullable` on a hand-written accessor or canonical constructor.
+- Use a record only if its compact constructor enforces every invariant. Anyone can call the
+  canonical constructor.
+- Do not put mutable state, setters, or arrays in records. Use a `List`.
+- Use compact constructors only for validation, defensive copies, and an empty default for a
+  collection that a framework (Jackson) passes as null.
+- Use a sealed interface or a nested record, not `@Nullable` components, if components are
+  absent together, or if another component (a kind, an action, a flag) decides if one is
+  present. An independent optional value is a `@Nullable` component.
 
 ## Sealed types and pattern matching
 
@@ -45,10 +46,11 @@ description: >
 
 ## Optional
 
-- Use `Optional` only as a return type. Never use it as a field, a record component, or a
-  parameter.
-- Never call `Optional.get()`, also not after `isPresent()`. Use `orElseThrow()` if absence is a
-  bug, `orElse()` or `orElseGet()` for a default, else `map()` or `ifPresentOrElse()`.
+- Use `Optional` only as a return type or a local variable. Never use it as a field, a record
+  component, a parameter, or a collection element.
+- Never call `Optional.get()`, also not after `isPresent()` or `isEmpty()`. Use `orElseThrow()`
+  if absence is a bug, `orElse()` or `orElseGet()` for a default, else `map()` or
+  `ifPresentOrElse()`.
 - Use `Optional.ofNullable()`, not `Optional.of()`, for a value that can be null.
 
 ## Streams
@@ -73,14 +75,24 @@ description: >
 
 - Annotate each package `@NullMarked` (JSpecify) in its own `package-info.java`. Subpackages do
   not inherit it.
-- Mark each value that can be null `@Nullable` (`org.jspecify.annotations`). Do not use JSR-305
-  or other nullness annotations.
+- Mark exactly the values that can be null `@Nullable` (`org.jspecify.annotations`), also a
+  lazily initialised field. Do not use JSR-305 or other nullness annotations.
+- Put `@Nullable` before the type that can be null: `String @Nullable []` (the array),
+  `@Nullable String[]` (the elements), `Map.@Nullable Entry`.
 - Never return `null` from a public method, except from a `@Nullable` record accessor. Return
   `Optional`, or throw an exception.
-- Check the non-`@Nullable` parameters of public methods with `Objects.requireNonNull`.
-  Annotations have no effect at runtime.
-- Pass `null` or a `@Nullable` value only to a JDK method that accepts it
-  (`Optional.ofNullable()`), or to a parameter that sets a `@Nullable` component or field.
+- An override or a signature that a framework or the JDK sets follows its contract, also
+  against these rules: return `null`, or take a `@Nullable` or `Optional` parameter.
+- Repeat `@Nullable` on an override, a hand-written accessor, and a canonical constructor.
+  Annotations are not inherited.
+- Declare a `@Nullable` parameter only if the method handles absence by contract: `equals`, a
+  converter, an optional query parameter, a setter of a `@Nullable` component or field. Do not
+  let `null` select the behavior of a non-private method. Write an overload.
+- Pass `null` only to a `@Nullable` parameter, or to a library parameter that documents `null`.
+  A test can pass `null` to check a `requireNonNull`.
+- Check the non-`@Nullable` parameters of your own public API with `Objects.requireNonNull`.
+  Overrides that a framework calls need no check.
+- Do not assign `null` to a field after construction (PMD `NullAssignment`).
 - Handle `null` before you dereference a `@Nullable` value. Use `Objects.requireNonNullElse()`,
   not a ternary, if possible.
 
@@ -88,8 +100,8 @@ description: >
 
 - Make fields `final`, unless a field must change.
 - Use `List.of()`, `Set.of()`, and `Map.of()` for literals and constants, not `new ArrayList<>()`.
-- Copy external collections in constructors with `List.copyOf()`.
-- Return an empty collection, never `null` or an `Optional` of a collection.
+- Copy external collections in constructors with `List.copyOf()`. It also checks for null.
+- Never make a collection `@Nullable`. Return an empty one, never `null` or an `Optional`.
 - Do not put `null` in a collection.
 - Use `getFirst()`, `getLast()`, and `reversed()`, not `list.get(0)` or
   `list.get(list.size() - 1)`.
@@ -182,7 +194,9 @@ description: >
 - Make a class that threads share thread-safe, or document that it is not (Effective Java,
   item 82).
 - Run tasks that block on I/O on virtual threads: `Executors.newVirtualThreadPerTaskExecutor()`
-  in try-with-resources, or `@RunOnVirtualThread` in Quarkus. Do not pool virtual threads. Do not
+  in try-with-resources, or `@RunOnVirtualThread` in Quarkus. In tests, stop an executor with
+  `shutdownNow()` and an asserted `awaitTermination(timeout)`: `close()` waits for all tasks.
+  Do not pool virtual threads. Do not
   use them for CPU-bound work.
 - Use `ScopedValue`, not `ThreadLocal`, to pass context down a call.
 
@@ -211,6 +225,9 @@ description: >
 The public API packages of a library hold only interfaces, records, enums, annotations,
 exception classes, and `final` builder classes. Put implementation classes in internal
 packages.
+
+If a public type returns `Optional`, make it an interface. Implement it with a `final class`
+that stores a `@Nullable` field, not with a record.
 
 ## Static analysis compliance
 
