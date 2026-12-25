@@ -10,117 +10,97 @@ description: >
 
 ## Java version
 
-- Write code for Java 25, or for the release that the build sets
-  (`maven.compiler.release`).
-- Use only final language features and APIs. Never use preview features or
-  `--enable-preview`.
+- Write code for Java 25, or for the release that the build sets (`maven.compiler.release`).
+- Use only final language features and APIs. Never use preview features or `--enable-preview`.
 
 ## Records
 
-- Use `record` for immutable data carriers: DTOs, value objects, and command or query objects.
+- Use records for immutable data carriers: DTOs, value objects, commands, and queries. Prefer
+  them to Lombok `@Value` and hand-written immutable classes.
 - Do not put mutable state or setters in records.
-- Use compact constructors only for validation and defensive copies. Do not assign other
-  values in them.
-- If possible, use records instead of Lombok `@Value` or manual immutable classes.
+- Use compact constructors only for validation, defensive copies, and an empty default for an
+  absent collection.
+- If two or more readers run different logic when a component is absent, or components are
+  absent together, use a sealed interface or a nested record, not a `@Nullable` component.
+- Never make a collection component `@Nullable`.
+- Repeat `@Nullable` on a hand-written accessor or canonical constructor.
 
-```java
-// Correct
-public record CreateOrderCommand(String customerId, List<String> itemIds) {
-    public CreateOrderCommand {
-        Objects.requireNonNull(customerId, "customerId must not be null"); // defensive null check
-        itemIds = List.copyOf(itemIds); // defensive copy of external collection
-    }
-}
-```
+## Sealed types and pattern matching
 
-## Sealed classes
-
-- Use `sealed` and `permits` for closed type hierarchies, for example result types, domain
-  events, and error types.
-- To discriminate types only, use `sealed interface` instead of `abstract class` if possible.
-- Always handle all permitted subtypes in `switch` expressions. Let the compiler check that the
-  `switch` is exhaustive.
-
-## Pattern matching
-
-- Use `instanceof` pattern matching instead of explicit casts.
-- Use `switch` expressions, not statements, with pattern matching for sealed hierarchies.
-- Never use a `switch` statement if a `switch` expression is sufficient.
+- Use `sealed` for closed type hierarchies: result types, domain events, and error types. Use a
+  `sealed interface`, not an `abstract class`, if the type only discriminates.
+- Handle all permitted subtypes in a `switch` expression. Let the compiler check that it is
+  exhaustive.
+- Use a `switch` expression, not a statement, if an expression is sufficient.
+- Use `instanceof` patterns, not casts.
 - Deconstruct records with record patterns: `case Circle(var radius) -> ...`. Use `when` for
   guards.
 - Name an unused variable or pattern `_`: `catch (IOException _)`, `case Square _ -> ...`.
 
 ## Text blocks
 
-- Always use text blocks for strings with more than one line.
-- Align the closing `"""` with the indentation of the content. This controls the leading
-  whitespace.
-- Do not join text blocks with several `+` operators. Use `String.formatted()`.
+- Use text blocks for strings with more than one line.
+- Align the closing `"""` with the content. It sets the leading whitespace.
+- Fill in values with `String.formatted()`, not with `+`.
 
 ## Optional
 
-- Use `Optional` only as a **return type**. Never use `Optional` as a field, a constructor
-  parameter, or a method parameter.
-- Never call `Optional.get()`, and never pair `isPresent()` with `get()`. Use `orElseThrow()` if
-  absence is a bug, `orElse()` or `orElseGet()` for a default, else `map()` or
-  `ifPresentOrElse()`.
-- Never call `Optional.of()` on a value that can be null. Use `Optional.ofNullable()`.
+- Use `Optional` only as a return type. Never use it as a field, a record component, or a
+  parameter.
+- Never call `Optional.get()`, also not after `isPresent()`. Use `orElseThrow()` if absence is a
+  bug, `orElse()` or `orElseGet()` for a default, else `map()` or `ifPresentOrElse()`.
+- Use `Optional.ofNullable()`, not `Optional.of()`, for a value that can be null.
 
 ## Streams
 
-- To transform collections, use streams instead of imperative loops if possible.
-- Move complex lambdas to named methods. Do not write inline code blocks with more than one
-  statement.
-- Use `Stream.toList()` for list results. It returns an unmodifiable list. Never use
-  `Collectors.toList()`. For sets and maps, use `Collectors.toUnmodifiableSet()` and
-  `Collectors.toUnmodifiableMap()`.
-- Use a method reference if it equals the lambda: `Order::id`, not `order -> order.id()`.
+- Use streams, not loops, to transform collections if possible.
+- Move a lambda with more than one statement to a named method.
 - Move a condition with more than one boolean operator to a named method, also in `filter()`:
   `order.isOverdueOn(today)`.
-- Do not use lambdas with state, or side effects, in stream operations.
+- Collect lists with `Stream.toList()`, never with `Collectors.toList()`. For sets and maps, use
+  `Collectors.toUnmodifiableSet()` and `Collectors.toUnmodifiableMap()`.
+- Use a method reference if it equals the lambda: `Order::id`, not `order -> order.id()`.
+- Do not use lambdas with state or side effects in stream operations.
 - Nest streams one level at most. Move inner streams to methods.
 
 ## `var`
 
-- Use `var` when the right side makes the type obvious, for example constructor calls or
-  `List.of()`. This rule also applies to local variables with an interface type:
-  `var names = new ArrayList<String>()`.
-- Write the type explicitly when the right side is a method call whose return type is not
-  obvious.
+- Use `var` when the right side shows the type: a constructor call or `List.of()`. This also
+  applies to interface types: `var names = new ArrayList<String>()`.
+- Write the type when the right side is a method call with a return type that is not obvious.
 
 ## Null safety
 
-- Never return `null` from public methods. Return `Optional`, or throw an exception.
-- Annotate each package `@NullMarked` (JSpecify) in `package-info.java`. Packages do not
-  inherit it: each subpackage needs its own. Mark each value that can be null `@Nullable`
-  (`org.jspecify.annotations`). Do not use JSR-305 or other nullness annotations.
-- Check the parameters of public methods with `Objects.requireNonNull`. Annotations have no
-  effect at runtime.
-- Use `Objects.requireNonNullElse()` instead of ternary null checks if possible.
-- Never pass `null` as an argument. Make optional values explicit.
+- Annotate each package `@NullMarked` (JSpecify) in its own `package-info.java`. Subpackages do
+  not inherit it.
+- Mark each value that can be null `@Nullable` (`org.jspecify.annotations`). Do not use JSR-305
+  or other nullness annotations.
+- Never return `null` from a public method, except from a `@Nullable` record accessor. Return
+  `Optional`, or throw an exception.
+- Check the non-`@Nullable` parameters of public methods with `Objects.requireNonNull`.
+  Annotations have no effect at runtime.
+- Pass `null` or a `@Nullable` value only to a JDK method that accepts it
+  (`Optional.ofNullable()`), or to a parameter that sets a `@Nullable` component or field.
+- Handle `null` before you dereference a `@Nullable` value. Use `Objects.requireNonNullElse()`,
+  not a ternary, if possible.
 
-## Immutability
+## Immutability and collections
 
-- Make fields `final` by default. Remove `final` only when a field must change.
-- Use `List.of()`, `Map.of()`, and `Set.of()` for literals. Never use `new ArrayList<>()` for
-  constants.
-- Use `List.copyOf()` in constructors that receive external collections.
-
-## Collections
-
-- Return an empty collection, never `null`. Never return an `Optional` of a collection.
+- Make fields `final`, unless a field must change.
+- Use `List.of()`, `Set.of()`, and `Map.of()` for literals and constants, not `new ArrayList<>()`.
+- Copy external collections in constructors with `List.copyOf()`.
+- Return an empty collection, never `null` or an `Optional` of a collection.
 - Do not put `null` in a collection.
-- Use the methods of sequenced collections: `getFirst()`, `getLast()`, and `reversed()`. Do not
-  write `list.get(0)` or `list.get(list.size() - 1)`.
+- Use `getFirst()`, `getLast()`, and `reversed()`, not `list.get(0)` or
+  `list.get(list.size() - 1)`.
 
 ## Java SE types
 
-- Use the most specific Java SE type for a value: `Path` for files, `URI` for addresses,
-  `Duration` for time spans, and `Instant` or `LocalDate` for points in time. Do not use `String`
-  or `long` for these values.
+- Use the most specific Java SE type: `Path` for files, `URI` for addresses, `Duration` for time
+  spans, and `Instant` or `LocalDate` for points in time. Do not use `String` or `long` for them.
 - Use `java.time`. Never use `Date`, `Calendar`, or `SimpleDateFormat`.
-- Use `java.nio.file.Files` (`readString`, `writeString`, `lines`). Do not use `File`,
-  `FileReader`, or `BufferedReader` boilerplate.
+- Use `java.nio.file.Files` (`readString`, `writeString`, `lines`), not `File`, `FileReader`, or
+  `BufferedReader`.
 - Use `java.net.http.HttpClient` if the framework of the project gives no HTTP client.
 - Name a business constant after its rule, with a type that carries the unit:
   `Period PAYMENT_TERM = Period.ofDays(30)`, not `int PAYMENT_TERM_DAYS = 30`. Use `Period` for
@@ -130,12 +110,9 @@ public record CreateOrderCommand(String customerId, List<String> itemIds) {
 
 ## Naming
 
-- Classes: a noun or noun phrase in `PascalCase`.
-- Methods: a verb or verb phrase in `camelCase`.
-- Constants: `UPPER_SNAKE_CASE`.
-- Booleans: the prefix `is`, `has`, `can`, or `should`.
-- Do not use abbreviations. Exception: abbreviations that all developers know (`id`, `url`,
-  `dto`).
+- Classes: noun phrases in `PascalCase`. Methods: verb phrases in `camelCase`. Constants:
+  `UPPER_SNAKE_CASE`. Booleans: the prefix `is`, `has`, `can`, or `should`.
+- Do not use abbreviations, except those that all developers know (`id`, `url`, `dto`).
 - Write acronyms as words: `OrderDto`, `XmlParser`, `userId`. Not `OrderDTO` or `XMLParser`.
 - Do not use the suffix `Impl`. Name an implementation after what makes it different:
   `JdbcOrderRepository`, `InMemoryOrderRepository`.
@@ -144,30 +121,29 @@ public record CreateOrderCommand(String customerId, List<String> itemIds) {
   responsibility: `PricingService`. A `*Service` that only forwards to a repository is wrong.
 - Use the suffix `Manager` only for a class that controls the lifecycle of a resource:
   `ConnectionManager`. Otherwise name the responsibility: `OrderCatalog`, not `OrderManager`.
-- Test class: `<ProductionClass>Test` — `PlaceOrderUseCaseTest`
-- Integration test class: `<ProductionClass>IT` — `PlaceOrderIT`.
-- Test method: `<behavior>_when<condition>`, in glossary terms. Name the behavior, not the
-  method: `rejectsOrder_whenNoOrderLines`. Omit `_when<condition>` if there is no condition.
-  Do not start with `test` or `should`.
+- Test classes: `<ProductionClass>Test` (`PlaceOrderUseCaseTest`). Integration test classes:
+  `<ProductionClass>IT` (`PlaceOrderIT`).
+- Test methods: `<behavior>_when<condition>`, in glossary terms: `rejectsOrder_whenNoOrderLines`.
+  Name the behavior, not the method. Omit `_when<condition>` if there is no condition. Do not
+  start with `test` or `should`.
 
-## Exception discipline
+## Exceptions
 
-- Use checked exceptions only at integration boundaries: I/O and external systems.
-- Use unchecked exceptions for programming errors and violated invariants.
-- Never ignore an exception. Handle it with a clear intent, or throw it again.
-- Never catch `Exception` or `Throwable` in business logic.
-- Write clear messages. If it is safe, include the value that caused the error.
-- Always use try-with-resources for each `AutoCloseable`. This prevents resource leaks.
-- When you translate an exception, pass the original exception as the cause. Keep the root
-  cause in the chain.
+- Use checked exceptions only at integration boundaries: I/O and external systems. Use
+  unchecked exceptions for programming errors and violated invariants.
 - Never throw `Exception`, `RuntimeException`, or `Throwable`. Throw a specific subclass.
+- Never catch `Exception` or `Throwable` in business logic.
+- Never ignore an exception. Handle it with a clear intent, or throw it again.
 - Never catch an exception only to throw it again unchanged.
+- When you translate an exception, pass the original exception as the cause.
+- Write clear messages. If it is safe, include the value that caused the error.
+- Use try-with-resources for each `AutoCloseable`.
 
 ## Logging
 
 - Applications log with SLF4J:
   `private static final Logger LOGGER = LoggerFactory.getLogger(Foo.class);`.
-- A Quarkus extension project logs with JBoss Logging (`org.jboss.logging.Logger`), in all its
+- A Quarkus extension project logs with JBoss Logging (`org.jboss.logging.Logger`) in all its
   modules, also in its shared jars.
 - Use `{}` placeholders, not `+` or `String.format`. Pass the exception as the last argument:
   `LOGGER.warn("Cannot save order {}", orderId, ex);`.
@@ -176,35 +152,33 @@ public record CreateOrderCommand(String customerId, List<String> itemIds) {
 
 ## General
 
-- Do not write `static` utility classes. If possible, use instance methods or injected
-  collaborators.
-- Do not write `return;` at the end of void methods. Delete it.
-- Do not write `if (cond) return true; else return false;`. Write `return cond;`.
-- Remove each method parameter that the body does not use. Remove it also from the callers.
-- Make types package-private by default. Make a type `public` only when code outside the
-  package uses it.
-- Make fields and methods `private` by default. Widen a member only when code outside the class
-  uses it (Effective Java, item 15).
-- Use generic types. Do not use raw types.
-- Write `@Override` on each method that overrides or implements a method, also on record
-  accessors written by hand.
-- Imports: static imports first, then one blank line, then all other imports in one block. Sort
-  each group in ASCII order. Do not group by package. Never use wildcard or module imports.
+- Do not write `static` utility classes. Use instance methods or injected collaborators if
+  possible.
+- Do not write `return;` at the end of a void method.
+- Write `return cond;`, not `if (cond) return true; else return false;`.
+- Remove each unused method parameter, also from the callers.
+- Make types package-private and members `private` by default. Widen them only when code outside
+  the package or class uses them (Effective Java, item 15).
+- Use generic types, not raw types.
+- Write `@Override` on each method that overrides or implements a method, also on hand-written
+  record accessors.
+- Imports: static imports, one blank line, then all other imports in one block. Sort each group
+  in ASCII order. Do not group by package. Never use wildcard or module imports.
 - Implement `toString`, `equals`, and `hashCode` when they have a meaning for the type.
 
 ## Javadoc
 
 - Write Javadoc for each public class, and for each public or protected member of a public
   class. Exceptions: obvious members (a plain accessor) and overriding methods.
-- Javadoc states the contract: what a caller can rely on. Inline comments only explain why.
-- Start with a summary fragment, for example `Returns the open orders.` Use `{@return …}`
-  instead of a summary plus a bare `@return`.
+- Javadoc states the contract that a caller can rely on. Inline comments only explain why.
+- Start with a summary fragment: `Returns the open orders.` Use `{@return …}`, not a summary
+  plus a bare `@return`.
 
 ## Concurrency
 
 - Do not share mutable state between threads. If you must, guard it with a lock or a type from
-  `java.util.concurrent`.
-- Use the same lock for all access to one shared state (Java Concurrency in Practice).
+  `java.util.concurrent`. Use the same lock for all access to one state (Java Concurrency in
+  Practice).
 - Make a class that threads share thread-safe, or document that it is not (Effective Java,
   item 82).
 - Run tasks that block on I/O on virtual threads: `Executors.newVirtualThreadPerTaskExecutor()`
@@ -214,8 +188,7 @@ public record CreateOrderCommand(String customerId, List<String> itemIds) {
 
 ## Unit testing
 
-- Use only AssertJ assertions.
-- Chain the assertions on the same object.
+- Use only AssertJ assertions. Chain the assertions on the same object.
 - Assert the exact expected value: `isEqualTo`, `containsExactly`, `hasMessage`. `isNotNull`,
   `isNotEmpty`, or "no exception" alone verifies nothing.
 - Test an exception with `assertThatThrownBy` or `assertThatExceptionOfType`. Assert its type
@@ -226,12 +199,11 @@ public record CreateOrderCommand(String customerId, List<String> itemIds) {
 
 ## Integration testing
 
-- Integration tests are `*IT` classes. Failsafe runs them.
-- Each IT class has `@Tag("integration")`.
+- Integration tests are `*IT` classes with `@Tag("integration")`. Failsafe runs them.
 - If an IT needs Docker, skip it when Docker is not available:
   `@Testcontainers(disabledWithoutDocker = true)`.
-- A verification run reports the IT counts from Failsafe: tests run, failures, errors, and
-  skipped. A skipped test is never a pass.
+- A verification run reports the Failsafe IT counts: tests run, failures, errors, and skipped.
+  A skipped test is never a pass.
 - For Testcontainers image tags, see the `maven` skill.
 
 ## Library public API
@@ -246,13 +218,13 @@ Code must pass Checkstyle, PMD, SpotBugs, and Spotless the first time, in main a
 Fix the root cause first.
 
 - When the project runs Checkstyle, read `references/checkstyle.md`.
+- When SpotBugs reports a warning, read `references/spotbugs.md`.
 - Suppress a warning only with the consent of the user. Before you suppress a warning, read
   `references/static-analysis.md`.
-- When SpotBugs reports a warning, read `references/spotbugs.md`.
-- Call `path.toAbsolutePath().getParent()`, never `path.getParent()`. `getParent()` returns
-  `null` for root-relative paths. Check the result for null before you use it.
 - Never add entries to `custom-suppressions.xml` or to a SpotBugs `excludeFilterFile`. Never use
   `// spotless:off`.
 - Never change the configuration files in `.baseline/`.
+- Call `path.toAbsolutePath().getParent()`, never `path.getParent()`. `getParent()` returns
+  `null` for root-relative paths. Check the result for null before you use it.
 - Apply Spotless formatting (`mvn spotless:apply`) once, before you stage the changes. Do not
   apply it during the task.
