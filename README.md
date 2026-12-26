@@ -52,6 +52,7 @@ npx install skills@latest add casparderksen/skills --skill <skill> ...
 - [database-migrations](development/database-migrations/SKILL.md) — Flyway migrations and hand-written DDL: versions, expand-and-contract changes, names, column types, constraints, indexes, and the ORM schema setting, with dialect references for PostgreSQL, Oracle, SQL Server, and MySQL. Triggers on migration files, DDL, and schema configuration.
 - [emfatic](development/emfatic/SKILL.md) — Write and review [Emfatic](https://eclipse.dev/emfatic/) models (`.emf`), the textual syntax of EMF Ecore: syntax, type resolution, containment and opposites, and the keys of the `Ecore`, `GenModel`, and `ExtendedMetaData` annotations. Includes a checker script (Python, no dependencies) for syntax errors and for mistakes that Emfatic does not report, such as an empty package or a type that does not resolve. A reference explains how to compile a model with the Emfatic 1.1.0 library in Java. Based on the Emfatic language reference and the sources of Emfatic 1.1.0 and EMF.
 - [sandbox](development/sandbox/SKILL.md) — How to reduce friction with the Claude Code Bash sandbox: downloads of Maven artifacts and Docker images, branch commands, and how to hand a command to the user. Keep the skill in sync with your Claude Code settings.
+- [worktree](development/worktree/SKILL.md) — How to merge and clean up the branch of a Claude Code worktree session yourself, instead of handing the commands to the user: leave the worktree to merge into the base, fast-forward only, update the branch when the base moved, and remove a locked worktree. Works alone and alongside a workflow that chooses how to finish a branch.
 
 ### Recommended companions
 
@@ -173,6 +174,11 @@ without a review.
 - `sandbox`: Triggers automatically when a Bash command fails because of the sandbox, before a
   build that downloads dependencies or container images, and before the agent gives you a command
   to run.
+- `worktree`: Triggers automatically in a Claude Code worktree session when a git command fails
+  because of the worktree guard or the sandbox, when the agent merges or cleans up the branch of
+  the session, and before the agent gives you a git command. The skill needs these entries in
+  `sandbox.excludedCommands` of your Claude Code settings: `git worktree remove *`,
+  `git branch -m *`, and `git branch -d *`.
 
 ## AI disclosure
 
