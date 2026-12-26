@@ -21,7 +21,8 @@ The root `README.md` is the front door of the project. It gives a global overvie
 system does. Its audience is people who meet the project for the first time. Keep each part
 short:
 
-1. What the system does, and why.
+1. What the system does, and why. If `VISION.md` exists, summarize it in one or two sentences,
+   and link to it.
 2. Quickstart: the shortest path to a first result, with its commands.
 3. Modules: one line per module, linked to its `README.md`.
 4. Link to the user docs.
@@ -39,7 +40,10 @@ to it.
 
 ## All READMEs
 
-- Summarize behavior. Never copy requirement statements or ids.
+- Summarize behavior. Never copy requirement statements or ids. A link to a `REQUIREMENTS.md` is
+  allowed.
+- If the user docs have a page on the quickstart or the comparison, keep the README part to a
+  few lines, and link to the page.
 
 ## Common mistakes
 

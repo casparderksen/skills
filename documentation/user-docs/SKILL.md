@@ -2,9 +2,9 @@
 name: user-docs
 description: >
   Rules for the published user documentation in docs/user/. Use when you write or edit published
-  user documentation: a docs site, a tutorial, a how-to
-  guide, a reference page, or a concepts page. Use when you document configuration, a feature,
-  or a known limitation for users. Use when you work in docs/user/ or with MkDocs.
+  user documentation: a docs site, a tutorial, a how-to guide, a reference page, or a concepts
+  page. Use when you document configuration, a feature, or a known limitation for users. Use
+  when you work in docs/user/ or with MkDocs.
 ---
 
 # User docs
@@ -42,13 +42,16 @@ tables in a Reference page. Link to these pages.
 - Make the link text tell what the target is about. Never use a bare file name as link text.
 - Define or link a glossary term at its first use.
 - Do not use forward references. In Getting started, introduce each concept before you use it.
+- Write only steps that the code, the configuration, or the user confirms. Ask the user for the
+  rest.
 - Take snippets from real code. Compile each snippet against the current API, or copy it from a
   test.
 - Keep the docs consistent with the requirements and the code. Fix the docs without asking.
 - When the code and the requirements disagree, ask the user. Until the user answers, document
   what the requirements say. Add no marker to the page. Report the conflict in your answer, with
   the code value and the requirement value.
-- If the user asks for something these rules forbid, follow the user and say which rule you
+- If a request fits the rules when you split it over pages, split it, and link the pages. If the
+  user explicitly asks for something these rules forbid, follow the user and say which rule you
   broke.
 - Put a known limitation on the page of the feature.
 - Generate reference pages from code metadata, if the tools allow it.

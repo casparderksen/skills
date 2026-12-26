@@ -27,21 +27,21 @@ record. An obvious choice needs no reason. The only possible path needs no ADR.
 
 ### What qualifies
 
-- **Architectural shape.** "The repository is a monorepo." "The write model is event-sourced.
-  The read model is a projection into Postgres."
-- **Integration patterns between contexts.** "Ordering and Billing communicate through domain
-  events, not through synchronous HTTP."
-- **Technology choices with lock-in.** Database, message bus, auth provider, deployment target.
-  Not each library: only the choices that take a quarter to replace.
-- **Boundary and scope decisions.** "The Customer context owns customer data. Other contexts
-  refer to it by ID only."
-- **Intentional deviations from the obvious path.** "Data access uses manual SQL, not an ORM,
-  because X." Any choice where a reasonable reader expects the opposite.
-- **Constraints that the code does not show.** "Compliance rules prevent AWS." "Response times
-  must be less than 200 ms because of the partner API contract."
-- **Rejected alternatives, when the reason for the rejection is not obvious.** For example, REST
-  instead of GraphQL for subtle reasons. Record GraphQL under Considered Options. If you do not,
-  someone proposes GraphQL again in six months.
+- **Architectural shape**: "The repository is a monorepo." "The write model is event-sourced."
+- **Integration between contexts**: "Ordering and Billing communicate through domain events, not
+  through synchronous HTTP."
+- **Technology with lock-in**: database, message bus, auth provider, deployment target. Not each
+  library: only the choices that take a quarter to replace.
+- **Boundaries and ownership**: "The Customer context owns customer data. Other contexts refer
+  to it by id only."
+- **Deviations from the obvious path**: "Data access uses manual SQL, not an ORM, because X."
+- **Rejected alternatives whose reason is not obvious**: record them under Considered Options,
+  so that nobody proposes them again in six months.
+
+A constraint from outside, for example a response time, a regulation, or a platform, is a
+requirement, not a decision. If the project has a `REQUIREMENTS.md`, propose a statement for it in
+your reply. Do not write it. Write an ADR only for a decision that the constraint causes, if the
+decision meets the three criteria. The ADR can name the constraint as its reason.
 
 ## Output style
 
@@ -74,7 +74,7 @@ Do not write these parts, because they make the ADR long and become out of date:
 
 - Frontmatter. Git records when an ADR was added and changed.
 - Lineage text, for example "Supersedes ADR-0004".
-- Chains of references to other ADRs that the reader must follow.
+- Citations of other ADRs, specs, plans, or untracked files.
 - History, for example "previously we did X". Put a replaced approach under Considered Options.
 
 **One decision for each file.** If you write "and also…", write separate ADRs. Small ADRs with
@@ -93,7 +93,7 @@ Read each file. Flag these problems:
 - A paragraph under the title of more than 3 sentences.
 - `##` sections other than `## Considered Options` and `## Consequences`.
 - Frontmatter.
-- Lineage text or reference chains. Search with `grep -E 'Supersede|Amends|Refines|Replaces|ADR 0'`.
+- Lineage text, or citations of other ADRs. Search with `grep -E 'Supersede|Amends|Refines|Replaces|ADR 0'`.
 - More than one decision in one file.
 
 Report the problems, grouped by type, before you rewrite. The user can then give directions.

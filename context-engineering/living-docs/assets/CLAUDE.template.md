@@ -17,6 +17,7 @@
 
 - Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - Overview: [`README.md`](README.md)
+- Vision: [`VISION.md`](VISION.md)
 - Terms: [`GLOSSARY-MAP.md`](GLOSSARY-MAP.md) or [`GLOSSARY.md`](GLOSSARY.md)
 - Requirements: [`REQUIREMENTS-MAP.md`](REQUIREMENTS-MAP.md) or [`REQUIREMENTS.md`](REQUIREMENTS.md)
 - Decisions: [`docs/adr/`](docs/adr/)

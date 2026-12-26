@@ -1,6 +1,6 @@
 # MkDocs
 
-The configuration file is `docs/mkdocs.yml`. The page source is `docs/user/`.
+The configuration file is `docs/mkdocs.yml`. Keep an existing configuration file where it is. The page source is `docs/user/`.
 
 ```yaml
 site_name: <Project>

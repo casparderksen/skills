@@ -34,18 +34,12 @@ Write `CLAUDE.md` from [`assets/CLAUDE.template.md`](../assets/CLAUDE.template.m
 
 Classify each piece of `CLAUDE.md` and of the files it links to:
 
-| Piece | Destination |
-|---|---|
-| What and why, standing rule, most used or important command | `CLAUDE.md` |
-| Required behavior | `REQUIREMENTS.md`, with the `requirements` skill |
-| Domain term | `GLOSSARY.md`, with the `glossary` skill |
-| Decision or design rationale | `docs/adr/`, with the `adr-for-agents` skill |
-| Global overview, how a module works, or a large topic | `README.md` or `docs/internal/`, with the `readme-docs` skill |
-| How to contribute | `CONTRIBUTING.md`, with the `contributing-docs` skill |
-| Use of the system | `docs/user/`, with the `user-docs` skill |
-| Same as template text, code lists, content from directory listings or source code, session notes | Delete |
-
-Write a rule without its code names. Move a rule that states behavior to the requirements.
+- What and why, standing rule, most used or important command: keep it in `CLAUDE.md`.
+- Same as template text, code lists, content from directory listings or source code, session
+  notes: delete it.
+- Each other piece, for example a rule that states behavior, design rationale, a term, or how to
+  contribute: move it to its home in the routing table of `SKILL.md`, with the skill that the
+  table names.
 
 1. Show the user the classification, what you delete, what moves where, and the new draft.
    Write nothing before the user confirms.
@@ -65,8 +59,6 @@ Write a rule without its code names. Move a rule that states behavior to the req
 
 | Mistake | Fix |
 |---|---|
-| Behavior rule in `## Rules` | Move the rule to `REQUIREMENTS.md`. |
-| Design rationale in `CLAUDE.md` | Write an ADR with the `adr-for-agents` skill. |
-| How to contribute in `CLAUDE.md` | Move the content to `CONTRIBUTING.md`. Link to it. |
+| Behavior, design rationale, a term, or how to contribute in `CLAUDE.md` | Move it to its home in the routing table. |
 | Template text changed or left out | Copy it word for word. |
 | Files written before the user confirms | Show the draft first. |

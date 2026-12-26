@@ -15,7 +15,8 @@ or untracked files.
 workflow, release procedure, and project criteria. Its audience is people who contribute.
 
 - A procedure is a list of numbered steps. Each step holds the commands that it runs, also when
-  `CLAUDE.md` has them.
+  `CLAUDE.md` has them. If you cannot confirm a command from the build files, CI files,
+  `CLAUDE.md`, or the user, ask the user. Never invent a command.
 - When a skill covers a topic, name the skill and do not restate its rules. For example: "Java
   code follows the `java` skill."
 - `CONTRIBUTING.md` holds no behavior, terms, decisions, or usage. Put them in the
@@ -25,5 +26,5 @@ workflow, release procedure, and project criteria. Its audience is people who co
 
 | Mistake | Fix |
 |---|---|
-| Release step without its command | Write the command into the step. |
+| Release step without its command | Write the command into the step. If you cannot confirm it, ask the user. |
 | Rules of a skill restated in `CONTRIBUTING.md` | Name the skill. |
