@@ -51,6 +51,7 @@ npx install skills@latest add casparderksen/skills --skill <skill> ...
 - [maven](development/maven/SKILL.md) — Maven build conventions: dependency version management, plugin configuration, required plugins, Testcontainers image pinning, profiles. Triggers on `pom.xml` edits.
 - [database-migrations](development/database-migrations/SKILL.md) — Flyway migrations and hand-written DDL: versions, expand-and-contract changes, names, column types, constraints, indexes, and the ORM schema setting, with dialect references for PostgreSQL, Oracle, SQL Server, and MySQL. Triggers on migration files, DDL, and schema configuration.
 - [emfatic](development/emfatic/SKILL.md) — Write and review [Emfatic](https://eclipse.dev/emfatic/) models (`.emf`), the textual syntax of EMF Ecore: syntax, type resolution, containment and opposites, and the keys of the `Ecore`, `GenModel`, and `ExtendedMetaData` annotations. Includes a checker script (Python, no dependencies) for syntax errors and for mistakes that Emfatic does not report, such as an empty package or a type that does not resolve. A reference explains how to compile a model with the Emfatic 1.1.0 library in Java. Based on the Emfatic language reference and the sources of Emfatic 1.1.0 and EMF.
+- [sandbox](development/sandbox/SKILL.md) — How to reduce friction with the Claude Code Bash sandbox: downloads of Maven artifacts and Docker images, branch commands, and how to hand a command to the user. Keep the skill in sync with your Claude Code settings.
 
 ### Recommended companions
 
@@ -169,8 +170,11 @@ without a review.
   To run the checker yourself, run
   `python3 <skill directory>/scripts/check-emfatic.py <file.emf | directory> ...`. The exit
   code is non-zero when the checker finds an error.
+- `sandbox`: Triggers automatically when a Bash command fails because of the sandbox, before a
+  build that downloads dependencies or container images, and before the agent gives you a command
+  to run.
 
 ## AI disclosure
 
 This project uses artificial intelligence tools for research, coding, or documentation. All final content
-was reviewed, edited, and validated by the human author before publication.
+was reviewed by the human author before publication.
