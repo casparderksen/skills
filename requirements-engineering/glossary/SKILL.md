@@ -69,8 +69,8 @@ and a `GLOSSARY-MAP.md` from
 
 ## Entry rules
 
-- One canonical term for each concept. List the other words for the concept under `_Avoid_`.
-  Keep each `_Avoid_` word on one list only. Never reuse it as the term for another concept.
+- One canonical term for each concept. List its other words under `_Avoid_`. An `_Avoid_` word
+  stays on its one list, and is never a term. Give a new concept another term.
 - One or two sentences for each definition. Tell what the term is, not what it does.
 - In a definition, make each other glossary term bold: `**Order**`. Let the sentence tell how
   the two terms relate.
