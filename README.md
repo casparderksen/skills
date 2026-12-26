@@ -171,9 +171,10 @@ without a review.
   To run the checker yourself, run
   `python3 <skill directory>/scripts/check-emfatic.py <file.emf | directory> ...`. The exit
   code is non-zero when the checker finds an error.
-- `sandbox`: Triggers automatically when a Bash command fails because of the sandbox, before a
-  build that downloads dependencies or container images, and before the agent gives you a command
-  to run.
+- `sandbox`: Triggers automatically when a Bash command fails because of the sandbox, when a
+  build reports a missing artifact or image, before a build that downloads dependencies or
+  container images, and before the agent gives you a command to run. The skill needs the entry
+  `mvn dependency:get *` in `sandbox.excludedCommands` of your Claude Code settings.
 - `worktree`: Triggers automatically in a Claude Code worktree session when a git command fails
   because of the worktree guard or the sandbox, when the agent merges or cleans up the branch of
   the session, and before the agent gives you a git command. The skill needs these entries in
