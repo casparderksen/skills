@@ -1,4 +1,4 @@
-# Mode `bootstrap`
+# Mode `setup`
 
 Write a first `CLAUDE.md`, or refactor an existing one into a lean file of rules, commands, and
 links. Read [`SKILL.md`](../SKILL.md) first. Its routing table gives the home of each fact.

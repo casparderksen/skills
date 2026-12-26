@@ -6,8 +6,8 @@ description: >
   to follow living-docs, or when the user asks for a glossary. In such a project, use when you
   discuss or name domain terms. Use when you write or edit GLOSSARY.md or GLOSSARY-MAP.md. Use
   when the user uses a vague term, a term with several meanings, or an avoided term. Use when you name things in code, docs, or requirements. Use
-  when a project has no GLOSSARY.md, and the user asks to draft, extract, or bootstrap a
-  glossary from existing code, docs, or requirements.
+  when a project has no GLOSSARY.md, and the user asks to draft, extract, set up, or bootstrap
+  a glossary from existing code, docs, or requirements.
 ---
 
 # Glossary
@@ -18,8 +18,8 @@ terms precise. Write each resolved term into `GLOSSARY.md` at once.
 ## Modes
 
 - **`change`**: add, change, or remove terms. Follow this file.
-- **`bootstrap`**: the project has no `GLOSSARY.md`. Draft the first glossary from the existing
-  code, docs, and requirements. Follow [`references/bootstrap.md`](references/bootstrap.md).
+- **`setup`**: the project has no `GLOSSARY.md`. Draft the first glossary from the existing
+  code, docs, and requirements. Follow [`references/setup.md`](references/setup.md).
 
 ## Use glossary terms everywhere
 

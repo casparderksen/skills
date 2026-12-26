@@ -1,4 +1,4 @@
-# Mode `bootstrap`
+# Mode `setup`
 
 Draft the first requirements of an existing project, in the format of
 [`SKILL.md`](../SKILL.md). Read it first. It gives the file formats, the id rules, the tag

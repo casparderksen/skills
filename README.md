@@ -23,12 +23,12 @@ npx install skills@latest add casparderksen/skills --skill <skill> ...
 
 ### Context engineering
 
-- [living-docs](context-engineering/living-docs/SKILL.md) — Keeps documentation, requirements, glossary, and ADRs up to date as trustworthy context, found by progressive disclosure. Provides guidelines to give each fact a single home. Ends every spec with a documentation delta. The first rule in a project's `CLAUDE.md` is "Follow the `living-docs` skill." A `bootstrap` mode writes a first `CLAUDE.md`, or refactors an existing one into a lean file of rules, commands and links. The skills that `living-docs` routes to also work standalone.
+- [living-docs](context-engineering/living-docs/SKILL.md) — Keeps documentation, requirements, glossary, and ADRs up to date as trustworthy context, found by progressive disclosure. Provides guidelines to give each fact a single home. Ends every spec with a documentation delta. The first rule in a project's `CLAUDE.md` is "Follow the `living-docs` skill." A `setup` mode writes a first `CLAUDE.md`, or refactors an existing one into a lean file of rules, commands and links. The skills that `living-docs` routes to also work standalone.
 
 ### Requirements engineering
 
-- [requirements](requirements-engineering/requirements/SKILL.md) — EARS requirements with stable ids in a `REQUIREMENTS.md` per component, test tags (`req:<id>`) for traceability, and a check script for local use and CI. A `bootstrap` mode drafts the first requirements of an existing project from its code, tests and docs, with the user confirming each step. Inspired by Adam Bien's [SBCE](https://sbce.dev), but language-agnostic.
-- [glossary](requirements-engineering/glossary/SKILL.md) — Finds and defines the concepts of the domain in `GLOSSARY.md`, and flags terms to avoid. A `bootstrap` mode drafts the first glossary of an existing project from its code, docs and requirements, with the user confirming each step. Based on Matt Pocock's [`domain-modeling`](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling) skill.
+- [requirements](requirements-engineering/requirements/SKILL.md) — EARS requirements with stable ids in a `REQUIREMENTS.md` per component, test tags (`req:<id>`) for traceability, and a check script for local use and CI. A `setup` mode drafts the first requirements of an existing project from its code, tests and docs, with the user confirming each step. Inspired by Adam Bien's [SBCE](https://sbce.dev), but language-agnostic.
+- [glossary](requirements-engineering/glossary/SKILL.md) — Finds and defines the concepts of the domain in `GLOSSARY.md`, and flags terms to avoid. A `setup` mode drafts the first glossary of an existing project from its code, docs and requirements, with the user confirming each step. Based on Matt Pocock's [`domain-modeling`](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling) skill.
 
 ### Architecture
 
@@ -96,10 +96,10 @@ without a review.
 
   It has two modes:
   - `change`: The default mode. The agent keeps the docs up to date with each change.
-  - `bootstrap`: The agent sets up living docs in a project. If no `CLAUDE.md` exists, it drafts
+  - `setup`: The agent sets up living docs in a project. If no `CLAUDE.md` exists, it drafts
     one from the repository, then interviews you about what the repository does not show. If a
     `CLAUDE.md` exists, it moves each fact to its home and rewrites the file. It shows you the
-    draft before it writes. This mode never starts automatically. Ask the agent to bootstrap
+    draft before it writes. This mode never starts automatically. Ask the agent to set up
     living docs. The agent copies the instructions that you add to
     [`assets/CLAUDE.template.md`](context-engineering/living-docs/assets/CLAUDE.template.md) into
     each root `CLAUDE.md`.
@@ -112,10 +112,10 @@ without a review.
   ids, or check traceability. It has two modes:
   - `change`: The default mode. The agent updates the requirements and the test tags for a change
     of behavior.
-  - `bootstrap`: The project has no `REQUIREMENTS.md`. The agent drafts the first requirements
+  - `setup`: The project has no `REQUIREMENTS.md`. The agent drafts the first requirements
     from the code, tests, and docs. It stops for your confirmation of the components, and of
     the requirements of each component. This mode never starts automatically. Ask the agent to
-    draft or bootstrap the requirements.
+    draft or set up the requirements.
 
   To run the traceability check yourself, run
   `python3 <skill directory>/scripts/check-requirements.py [<project root>]`. The project root
@@ -127,10 +127,10 @@ without a review.
   when you discuss or name domain terms, edit a glossary file, or use a vague term or a term to
   avoid. It has two modes:
   - `change`: The default mode. The agent adds, changes, or removes terms.
-  - `bootstrap`: The project has no `GLOSSARY.md`. The agent drafts the first glossary from the
+  - `setup`: The project has no `GLOSSARY.md`. The agent drafts the first glossary from the
     code, docs, and requirements. It stops for your confirmation of the bounded contexts, and of
     the terms of each bounded context. This mode never starts automatically. Ask the agent to
-    draft or bootstrap the glossary.
+    draft or set up the glossary.
 
 ### Architecture
 

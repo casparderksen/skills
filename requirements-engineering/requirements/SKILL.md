@@ -9,8 +9,8 @@ description: >
   a spec, plan, or user request into requirement changes. Use when you tag tests with
   requirement ids (req:F1.2, req:outbox/F1.2). Use when you check traceability between
   requirements and tests. Use when a project has no REQUIREMENTS.md, and the user asks to
-  draft, extract, reverse-engineer, or bootstrap requirements from existing code, tests, docs,
-  or old specs. Use when the user asks to add requirement traceability (req: test tags) to an
+  draft, extract, reverse-engineer, set up, or bootstrap requirements from existing code, tests,
+  docs, or old specs. Use when the user asks to add requirement traceability (req: test tags) to an
   existing codebase.
 ---
 
@@ -36,8 +36,8 @@ requirement.
 ## Modes
 
 - **`change`**: add, change, or remove behavior. Follow this file.
-- **`bootstrap`**: the project has no `REQUIREMENTS.md`. Draft the first requirements from the
-  existing code, tests, and docs. Follow [`references/bootstrap.md`](references/bootstrap.md).
+- **`setup`**: the project has no `REQUIREMENTS.md`. Draft the first requirements from the
+  existing code, tests, and docs. Follow [`references/setup.md`](references/setup.md).
 
 ## Components
 

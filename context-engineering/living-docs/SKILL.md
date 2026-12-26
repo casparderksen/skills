@@ -17,8 +17,8 @@ description: >
 ## Modes
 
 - **`change`**: keep the documentation up to date with each change. Follow this file.
-- **`bootstrap`**: set up living docs in a project. Write a first `CLAUDE.md`, or refactor an
-  existing one. Follow [`references/bootstrap.md`](references/bootstrap.md).
+- **`setup`**: set up living docs in a project. Write a first `CLAUDE.md`, or refactor an
+  existing one. Follow [`references/setup.md`](references/setup.md).
 
 ## Goals
 
