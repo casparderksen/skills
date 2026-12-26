@@ -27,6 +27,7 @@ npx install skills@latest add casparderksen/skills --skill <skill> ...
 
 ### Requirements engineering
 
+- [product-vision](requirements-engineering/product-vision/SKILL.md) — Writes the product vision in `VISION.md` with a guided interview of the product owner: vision sentence, problem, users, goals, non-goals, ranked quality goals, and external systems, on one page for people. Agents read it only when they draft requirements, and stop when new behavior conflicts with a non-goal. Based on Roman Pichler's [Product Vision Board](https://www.romanpichler.com/tools/product-vision-board/), with the quality goals and the context of [arc42](https://arc42.org/).
 - [requirements](requirements-engineering/requirements/SKILL.md) — EARS requirements with stable ids in a `REQUIREMENTS.md` per component, test tags (`req:<id>`) for traceability, and a check script for local use and CI. A `setup` mode drafts the first requirements of an existing project from its code, tests and docs, with the user confirming each step. Inspired by Adam Bien's [SBCE](https://sbce.dev), but language-agnostic.
 - [glossary](requirements-engineering/glossary/SKILL.md) — Finds and defines the concepts of the domain in `GLOSSARY.md`, and flags terms to avoid. A `setup` mode drafts the first glossary of an existing project from its code, docs and requirements, with the user confirming each step. Based on Matt Pocock's [`domain-modeling`](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling) skill.
 
@@ -106,6 +107,16 @@ without a review.
 
 ### Requirements engineering
 
+- `product-vision`: Triggers automatically only in a project with a `VISION.md`. There, it
+  triggers when you write, change, or review the vision, the goals, the non-goals, the users,
+  or the scope. The agent asks one question at a time, proposes an answer with its source, and
+  never invents content. It shows the draft before it writes. It has two modes:
+  - `change`: The default mode. The agent changes, completes, or reviews `VISION.md`. If a new
+    non-goal limits how the product is built or run, the agent proposes a system constraint for
+    `REQUIREMENTS.md`.
+  - `setup`: The project has no `VISION.md`. The agent drafts the first vision in a guided
+    interview, with proposals from the existing docs. This mode never starts automatically. Ask
+    the agent to set up a product vision.
 - `requirements`: Triggers automatically only in a project with a `REQUIREMENTS.md` or
   `REQUIREMENTS-MAP.md`, or whose `CLAUDE.md` says to follow `living-docs`. There, it triggers
   when you add, change, or remove behavior, edit a requirements file, tag tests with requirement
