@@ -32,6 +32,8 @@ SKIPPED_DIRS = {"target", "build", "dist", "node_modules", "coverage", "playwrig
 REQUIREMENT_SECTIONS = {"## functional requirements", "## quality requirements", "## constraints"}
 
 STATEMENT = re.compile(r"^- ([FQC]\d+\.\d+): ")
+# An indented, non-blank line that is not a list item or a heading continues the statement above it.
+CONTINUATION = re.compile(r"^\s+(?![-*+]\s|\d+[.)]\s|#)\S")
 MARKER = re.compile(r"_\(verified by: (?:inspection|analysis|demonstration)\)_")
 MAP_ENTRY = re.compile(r"^- \[([^\]]+)\]\(([^)]+)\)")
 TAG = re.compile(r"req:([^\s\"'`)\]]+)")
@@ -104,7 +106,12 @@ def _read_requirements(root: Path, components: dict, mapped: bool, findings: lis
             if key in requirements:
                 findings.append(Finding("duplicate-id", relative, number, f"{_label(key)} is already defined"))
                 continue
-            requirements[key] = _Requirement(relative, number, bool(MARKER.search(text)))
+            statement_lines = [text]
+            for continuation in lines[number:]:
+                if not CONTINUATION.match(continuation):
+                    break
+                statement_lines.append(continuation)
+            requirements[key] = _Requirement(relative, number, bool(MARKER.search("\n".join(statement_lines))))
         if mapped and len(requirements) == before:
             findings.append(Finding("empty-scan", relative, 0, f"no requirements found in {component}"))
     return requirements

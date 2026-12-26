@@ -77,6 +77,31 @@ class CheckTest(unittest.TestCase):
         root = self.make_repo({"REQUIREMENTS.md": MARKED, "src/T.java": '@Tag("req:F1.1")'})
         self.assertEqual(self.findings(root), {("marker-and-tag", "REQUIREMENTS.md", 7)})
 
+    def test_marker_on_continuation_line(self):
+        wrapped = (
+            "# Outbox\n\n## Functional requirements\n\n### F1: Send\n\n"
+            "- F1.1: The outbox shall z,\n  and w. _(why: v)_\n  _(verified by: analysis)_\n"
+        )
+        root = self.make_repo({"REQUIREMENTS.md": wrapped, "src/T.java": "class T {}"})
+        self.assertEqual(self.findings(root), {("verified-by", "REQUIREMENTS.md", 7)})
+
+    def test_marker_of_next_statement_does_not_leak(self):
+        wrapped = (
+            "# Outbox\n\n## Functional requirements\n\n### F1: Send\n\n"
+            "- F1.1: The outbox shall z,\n  and w.\n"
+            "- F1.2: The outbox shall u. _(verified by: inspection)_\n"
+        )
+        root = self.make_repo({"REQUIREMENTS.md": wrapped, "src/T.java": "class T {}"})
+        self.assertEqual(self.findings(root), {("gap", "REQUIREMENTS.md", 7), ("verified-by", "REQUIREMENTS.md", 9)})
+
+    def test_wrapped_marker_and_tag_is_error(self):
+        wrapped = (
+            "# Outbox\n\n## Functional requirements\n\n### F1: Send\n\n"
+            "- F1.1: The outbox shall z,\n  and w. _(verified by: demonstration)_\n"
+        )
+        root = self.make_repo({"REQUIREMENTS.md": wrapped, "src/T.java": '@Tag("req:F1.1")'})
+        self.assertEqual(self.findings(root), {("marker-and-tag", "REQUIREMENTS.md", 7)})
+
     def test_no_requirements_is_empty_scan(self):
         root = self.make_repo({"src/T.java": "class T {}"})
         self.assertEqual(self.findings(root), {("empty-scan", ".", 0)})
