@@ -43,6 +43,7 @@ npx install skills@latest add casparderksen/skills --skill <skill> ...
 - [readme-docs](documentation/readme-docs/SKILL.md) — Rules for documents read in the repository: root and module `README.md`, and `docs/internal/`.
 - [contributing-docs](documentation/contributing-docs/SKILL.md) — Rules for `CONTRIBUTING.md`: prerequisites, contribution workflow, release procedure, and project criteria.
 - [user-docs](documentation/user-docs/SKILL.md) — Rules for published user documentation in `docs/user/`: one Diátaxis type per page, self-contained pages, snippets from real code, MkDocs by default.
+- [code-of-conduct](documentation/code-of-conduct/SKILL.md) — Sets up `CODE_OF_CONDUCT.md` from a bundled copy of the [Contributor Covenant 3.0](https://www.contributor-covenant.org/version/3/0/) (CC BY-SA 4.0), copied word for word, with a private reporting contact. Reviews an existing code of conduct for placeholders, the contact, the version, changed text, and the link from `CONTRIBUTING.md`.
 
 ### Development
 
@@ -154,6 +155,13 @@ without a review.
   document build commands, a release procedure, or a contribution workflow.
 - `user-docs`: Triggers automatically when you write or edit published user docs in
   `docs/user/`, or work with MkDocs.
+- `code-of-conduct`: Triggers automatically when you add, set up, upgrade, or review a code of
+  conduct, edit `CODE_OF_CONDUCT.md`, or prepare a repository for open source contributors. It
+  has two modes:
+  - Set up: The agent copies the Contributor Covenant 3.0 and fills in the reporting contact
+    that you give. Without a private contact, it stops and writes nothing.
+  - Review: The agent reports the problems of an existing code of conduct. It changes the file
+    only after you approve.
 
 ### Development
 

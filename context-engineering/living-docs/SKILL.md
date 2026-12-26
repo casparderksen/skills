@@ -137,6 +137,7 @@ READMEs. Update both in the same change.
 | Global overview: what the system does, modules, status, open issues | Root `README.md` | The overview no longer matches the system | `readme-docs` |
 | How a module works | `<module>/README.md`; large or specialist topics in `docs/internal/` or `<module>/docs/internal/` | The structure of the module changes | `readme-docs` |
 | How to contribute | `CONTRIBUTING.md` | The way to contribute changes | `contributing-docs` |
+| Rules of conduct and how to report a violation | `CODE_OF_CONDUCT.md` | The reporting contact or the enforcement process changes | `code-of-conduct` |
 | Use of the system | `docs/user/` | Behavior or configuration changes; a bug or limitation is found (known limitation on the page of the feature) | `user-docs` |
 | Standing rule for agents; the most used and important commands | `CLAUDE.md` | A rule or one of these commands is added or changed | — |
 
