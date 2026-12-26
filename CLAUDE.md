@@ -1,8 +1,8 @@
 # Skills
 
 Agent skills for engineering and architecture, in the Agent Skills format: one folder for each
-skill, with `SKILL.md` and optional `references/` and `scripts/`. Skills are Markdown. The
-requirements check is Python 3.9 or later, with the standard library only.
+skill, with `SKILL.md` and optional `references/`, `scripts/`, and `assets/`. Skills are
+Markdown. The requirements check is Python 3.9 or later, with the standard library only.
 
 ## Rules
 

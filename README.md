@@ -97,7 +97,9 @@ without a review.
     one from the repository, then interviews you about what the repository does not show. If a
     `CLAUDE.md` exists, it moves each fact to its home and rewrites the file. It shows you the
     draft before it writes. This mode never starts automatically. Ask the agent to bootstrap
-    living docs.
+    living docs. The agent copies the instructions that you add to
+    [`assets/CLAUDE.template.md`](context-engineering/living-docs/assets/CLAUDE.template.md) into
+    each root `CLAUDE.md`.
 
 ### Requirements engineering
 

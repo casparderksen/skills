@@ -45,7 +45,6 @@ to it.
 
 | Mistake | Fix |
 |---|---|
-| Most used build, test, or format commands in `README.md` | Put these commands in `CLAUDE.md` `## Commands`. Keep the quickstart commands in the root `README.md`. |
 | Release steps in `README.md` | Put the release steps in `CONTRIBUTING.md`. |
 | README that copies requirements or cites an ADR | Summarize the behavior, and link to the user docs. Keep the requirement in `REQUIREMENTS.md`. |
 | Long design topic in a module README | Move the topic to `docs/internal/<topic>.md` and link to it. |

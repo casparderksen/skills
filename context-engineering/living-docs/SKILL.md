@@ -124,6 +124,9 @@ different audiences. Requirements are the contract for agents and tests. The use
 to people. Update
 both in the same change.
 
+Second exception: for agents, `CLAUDE.md` repeats commands and rules of `CONTRIBUTING.md` and the
+READMEs. Update both in the same change.
+
 ## Routing table
 
 | Fact | Home | Update when | Skill |
@@ -164,7 +167,8 @@ To write documentation:
 
 - Agent docs follow the ASD-STE100 writing rules, without the controlled dictionary. This rule
   applies to requirements, ADRs for agents, `CLAUDE.md`, the glossary, and skills. One meaning
-  for each word and short sentences prevent ambiguity and use fewer tokens.
+  for each word and short sentences prevent ambiguity and use fewer tokens. Use the fewest words
+  that keep the meaning.
 - Human docs follow the Google Developer Documentation Style Guide. This rule applies to user
   docs, READMEs, `CONTRIBUTING.md`, and ADRs for humans.
 
@@ -176,7 +180,8 @@ Documentation is self-contained, so that it does not drift.
 - `README.md` files, `CLAUDE.md`, user docs, `REQUIREMENTS.md`, and `GLOSSARY.md` never cite an
   ADR. No ADR for agents cites another ADR.
 - User docs never link into the repository.
-- `CLAUDE.md` links to `README.md` and `CONTRIBUTING.md`. It does not repeat them.
+- `CLAUDE.md` links to `README.md` and `CONTRIBUTING.md`. It repeats only their most used
+  commands and standing rules.
 
 ## Common mistakes
 
@@ -187,6 +192,6 @@ Documentation is self-contained, so that it does not drift.
 | Spec without a `## Documentation delta` section | Add the section, with both parts. |
 | Code commit before the requirements, glossary, and ADR commit | Commit the requirements, glossary, and ADRs first, without code. |
 | Documentation that links to a spec or plan | Write the fact into the documentation. |
-| Fact repeated in two documents, except in user docs | Keep the fact in its home from the routing table. Link to it. |
+| Fact repeated in two documents, except in user docs and `CLAUDE.md` | Keep the fact in its home from the routing table. Link to it. |
 | Load all documentation at the start of a task | Start at `CLAUDE.md`. Follow links only as far as the task needs. |
 | Synonym for a glossary term, or one word for two concepts | Use the glossary term. Define a missing term with the `glossary` skill. |
