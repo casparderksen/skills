@@ -40,7 +40,8 @@ If the user did not ask for a code of conduct, propose one and wait for approval
    its own process, replace the ladder with it.
 7. Make sure that `grep -n '\[NOTE' CODE_OF_CONDUCT.md` finds nothing.
 8. Link to the file from `CONTRIBUTING.md` in one sentence, for example "This project follows a
-   [code of conduct](CODE_OF_CONDUCT.md)." Do not restate its rules. If `CONTRIBUTING.md` does
+   [code of conduct](CODE_OF_CONDUCT.md)." Use the path of the file, for example
+   `.github/CODE_OF_CONDUCT.md` after an upgrade in `.github/`. Do not restate its rules. If `CONTRIBUTING.md` does
    not exist, do not create it. Tell the user.
 
 ## Review
@@ -52,8 +53,8 @@ Report the findings first. Change the file only after the user approves.
 | Unfilled placeholder | `[NOTE:`, `[INSERT CONTACT METHOD]`, `[INSERT EMAIL ADDRESS]`, or other text in square brackets that instructs the maintainer | Ask the user for the value. |
 | Bad contact | No contact; an issue tracker, discussion, or public chat; `example.com`, `example.org`, or a name that is clearly not real | Ask the user for a real, private contact. |
 | Old version | The title or Attribution names Contributor Covenant 1.4, 2.0, or 2.1 | Propose 3.0. To upgrade, do the setup steps. Keep the old contact and the old location. |
-| Changed text | A 3.0 file differs from the asset outside the placeholders (`diff`) | Report each change. Ask if it is intentional. |
-| Attribution removed | The Attribution section or the license link is missing | Restore it from the asset. |
+| Changed text | A 3.0 file differs from the asset (`diff`). The contact and the removed `[NOTE]` paragraph in "Addressing and Repairing Harm" are not changes. | Report each change. Ask if it is intentional. If the user keeps a change, replace "Contributor Covenant 3.0" in the title with the name of the project, for example "Lumen Code of Conduct". |
+| Attribution removed | The Attribution section is missing, or a 3.0 file has no license link | Restore it from the asset. |
 | More than one copy | Copies in more than one of the root, `.github/`, and `docs/` | Ask the user which copy to keep. |
 | No link, or rules restated | `CONTRIBUTING.md` does not link to the file, or repeats its rules | Link in one sentence. Remove the restated rules. |
 
