@@ -55,8 +55,8 @@ Each change updates the documentation that it affects, in the same branch.
 
 | Phase | Update |
 |---|---|
-| Design: spec, plan, or interview | Write the documentation delta. Write each resolved term into the glossary at once. Write each decision that meets the criteria of the `adr-for-agents` skill into an ADR at once. At the end, apply the requirements of the delta. Commit the glossary, the ADRs, and the requirements, with no code. |
-| Implementation: for each behavior | Write a failing test tagged with the requirement id. Then write the code. If a requirement or decision changes, update it in its own commit before the code. |
+| Design: spec, plan, or interview | Write the documentation delta. Write each resolved term into the glossary at once. Write each decision that meets the criteria of the `adr-for-agents` skill into an ADR at once. At the end, apply the requirements and contracts of the delta. Commit the glossary, ADRs, requirements, and contracts, with no code. |
+| Implementation: for each behavior | Write a failing test tagged with the requirement id. Then write the code. If a requirement, decision, or contract changes, update it in its own commit before the code. |
 | End of implementation: before merge | Update the READMEs, the user docs, and `CONTRIBUTING.md`. Run the `requirements` check. |
 
 This order works with frameworks that treat a spec as a change, for example Claude plan mode,
@@ -80,7 +80,7 @@ End each spec with a `## Documentation delta` section:
 
 - Requirements: the requirements delta, in the format of the `requirements` skill, and other
   changes to `REQUIREMENTS.md` files and `REQUIREMENTS-MAP.md`, for example a purpose line.
-- Docs: the user-doc pages and READMEs to change.
+- Docs: the contracts, user-doc pages, and READMEs to change.
 
 Write `None` under a part that has no change. A spec never edits the documentation itself.
 
@@ -99,7 +99,7 @@ in the same change:
 |---|---|---|---|
 | Product vision: why the product exists, users, goals, non-goals, quality goals, context | `VISION.md` | The product owner changes the direction | `product-vision` |
 | Required behavior, constraints, and assumptions | `REQUIREMENTS.md`; `REQUIREMENTS-MAP.md` lists the components | Behavior changes; a component is added or removed | `requirements` |
-| Interface shape: operations, messages, fields, types | Contract that the team edits (OpenAPI, AsyncAPI, JSON Schema, `.proto`); `REQUIREMENTS.md` links it | The interface changes | `requirements` |
+| Interface shape: operations, messages, fields, types | Contract that the team edits (OpenAPI, AsyncAPI, JSON Schema, `.proto`); `REQUIREMENTS.md` links it | The interface changes | — |
 | Domain term | `GLOSSARY.md`; `GLOSSARY-MAP.md` lists the bounded contexts | A term is added, changed, or removed | `glossary` |
 | Decision | `docs/adr/` or `<module>/docs/adr/` | A decision meets the criteria of the `adr-for-agents` skill | `adr-for-agents` |
 | Global overview: what the system does, modules, status, open issues | Root `README.md` | The overview no longer matches the system | `readme-docs` |
@@ -166,7 +166,7 @@ Documentation is self-contained, so that it does not drift.
 | Answer from a spec, or weigh a spec against the documentation | The documentation wins. The spec is history. |
 | Edit `REQUIREMENTS.md` before the user approves the spec | Write the spec. Put the change in its documentation delta. |
 | Spec without a `## Documentation delta` section | Add the section, with both parts. |
-| Code commit before the requirements, glossary, and ADR commit | Commit the requirements, glossary, and ADRs first, without code. |
+| Code commit before the requirements, glossary, ADR, and contract commit | Commit them first, without code. |
 | Documentation that links to a spec or plan | Write the fact into the documentation. |
 | Fact repeated in two documents, outside the three exceptions | Keep the fact in its home from the routing table. Link to it. |
 | Data model, examples file, or diagram next to the requirements | Route it by the table of content without its own document. |

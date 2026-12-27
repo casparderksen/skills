@@ -28,7 +28,7 @@ If a step says stop, stop and wait for the user.
    - If sources disagree, ask the user which one is correct. Do not choose.
    - Flag each statement or assumption that only the code supports: `[code only: confirm]`. It
      can be a bug.
-   - Use a rule or state table where [`SKILL.md`](../SKILL.md) says so.
+   - Use a rule or state table where **Tables** in [`SKILL.md`](../SKILL.md) says so.
    - Propose assumptions, with sources: inputs and systems that the code relies on and does not
      check.
    - **Stop. Wait for the user to confirm the statements of the component.**

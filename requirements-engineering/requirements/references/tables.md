@@ -1,6 +1,6 @@
 # Rule tables and state tables
 
-Format only. `SKILL.md` says when to use a table.
+Format only. **Tables** in `SKILL.md` says when to use a table.
 
 ## Both tables
 

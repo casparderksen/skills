@@ -58,59 +58,63 @@ statements in the root file; write `REQUIREMENTS-MAP.md`; add the prefix to each
 
 ## `REQUIREMENTS.md`
 
-Start from [`references/requirements-template.md`](references/requirements-template.md).
+Start from [`references/requirements-template.md`](references/requirements-template.md). Keep
+its section order. Omit each empty section and group.
 
-- `## Interface`: each operation as verb-noun, with no transport. Each operation traces to
+Sections:
+
+- **Interface.** Each operation as verb-noun, with no transport. Each operation traces to
   exactly one functional group.
-- Contract: link it once in `## Interface`. Keep the verb-noun names. The contract is the only
-  home of the shape:
+- **Contract.** Link it once under **Interface**. Keep the verb-noun names. The contract is the
+  only home of the shape:
   - Statements use its field names. Never repeat its types, formats, required flags, enums, or
     status codes. State only what it cannot: conditions, order, side effects, states, timing.
   - One constraint for each contract: `The <component> shall conform to [<file>](<path>).` Tag
     the tests that validate against the contract.
-  - A contract of another party goes in `## References`.
-- Then three sections, in this order:
-  - `## Functional requirements`: one group `### Fn: <verb-noun title>` for each interface
-    operation or use case.
-  - `## Quality requirements`: one group `### Qn: <characteristic>` for each ISO/IEC 25010:2023
-    characteristic, in ISO order: functional suitability, performance efficiency, compatibility,
-    interaction capability, reliability, security, maintainability, flexibility, safety. A
-    quality statement about one operation goes here, and names the operation.
-  - `## Constraints`: groups `### Cn: <subject>`, for example platform, databases, or
-    regulation.
-- Omit each empty section and group, except `## Out of scope`. Each statement is in exactly one
-  group.
-- Statement line: `- <Kn.m>: <EARS statement>`. `K` is `F`, `Q`, or `C`. Each kind has its own
-  numbers.
-- Rule or state table instead of statement lines: for three or more statements of a group that
-  differ only in condition and response values, or for one state machine with three or more
-  states. Format: [`references/tables.md`](references/tables.md).
-- EARS patterns, only these:
+  - A contract of another party goes under **References**.
+- **Functional requirements.** One group for each interface operation or use case, with a
+  verb-noun title.
+- **Quality requirements.** One group for each ISO/IEC 25010:2023 characteristic, in ISO order:
+  functional suitability, performance efficiency, compatibility, interaction capability,
+  reliability, security, maintainability, flexibility, safety. A quality statement about one
+  operation goes here and names it.
+- **Constraints.** One group for each subject, for example platform, databases, or regulation.
+- **Assumptions.** Optional. No `shall`, tag, or marker. If the component must handle the fact
+  being false, write an `If … then` statement instead. Write no code for a case that an
+  assumption excludes. If a change, bug report, or test contradicts an assumption: stop, quote
+  it, and ask the user.
+- **References.** Optional. External standards that the component conforms to. Tests do not
+  verify them.
+- **Out of scope.** Never omit. Behavior that the component does not own, and its owner.
+
+Statements:
+
+- **Statement line.** `- <Kn.m>: <EARS statement>`. `K` is `F`, `Q`, or `C`. Each kind has its
+  own numbers. Each statement is in exactly one group.
+- **Tables.** Use a rule or state table instead of statement lines for three or more statements
+  of a group that differ only in condition and response values, or for one state machine with
+  three or more states. Format: [`references/tables.md`](references/tables.md).
+- **EARS.** Only these patterns:
   - Ubiquitous: `The <component> shall <response>.`
   - Event-driven: `When <trigger>, the <component> shall <response>.`
   - Unwanted behavior: `If <condition>, then the <component> shall <response>.`
   - State-driven: `While <state>, the <component> shall <response>.`
   - Optional feature: `Where <feature is included>, the <component> shall <response>.`
   - Complex: a combination of these.
-- Use only `shall`, never `should` or `may`. The subject is the component name. Write error and
-  edge cases with `If … then` or `While`.
-- If the project has a `GLOSSARY.md`, use its terms, in bold.
-- Optional `_(why: …)_`: one clause with the reason, or an assumption id (`_(why: A2)_`). It is
-  not a trace target. A reason that needs rejected alternatives is an ADR.
-- Optional `## Assumptions`, after `## Constraints`: `- An: <fact>.` No `shall`, tag, or marker.
-  If the component must handle the fact being false, write an `If … then` statement instead.
-  Write no code for a case that an assumption excludes. If a change, bug report, or test
-  contradicts an assumption: stop, quote it, and ask the user.
-- Optional `## References`: external standards that the component conforms to. Tests do not
-  verify them.
-- No `## Entities` (the glossary owns terms), `## Decisions` (ADRs own decisions), examples,
-  data models, or diagrams. An example that defines behavior is a statement or a table row.
-- Never cite specs, plans, untracked files, or ADRs.
 
-**Verification marker.** A test is the default verification. If no automated test can verify a
-statement, end it with `_(verified by: inspection)_`, `_(verified by: analysis)_`, or
-`_(verified by: demonstration)_`. It then needs no tag. A statement that a test can verify never
-has a marker.
+  Use only `shall`, never `should` or `may`. The subject is the component name. Write error and
+  edge cases with `If … then` or `While`.
+- **Terms.** If the project has a `GLOSSARY.md`, use its terms, in bold.
+- **Reason.** Optional `_(why: …)_`: one clause with the reason, or an assumption id
+  (`_(why: A2)_`). It is not a trace target. A reason that needs rejected alternatives is an ADR.
+- **Verification marker.** A test is the default verification. If no automated test can verify
+  a statement, end it with `_(verified by: inspection)_`, `_(verified by: analysis)_`, or
+  `_(verified by: demonstration)_`. It then needs no tag. A statement that a test can verify
+  never has a marker.
+- **Excluded content.** No entities (the glossary owns them), decisions (ADRs own them),
+  examples, data models, or diagrams. An example that defines behavior is a statement or table
+  row.
+- **Citations.** Never cite specs, plans, untracked files, or ADRs.
 
 ## `REQUIREMENTS-MAP.md`
 
@@ -163,8 +167,8 @@ before you change tests or code: in the spec, or if there is no spec, to the use
 - If the project has a `VISION.md`, read it before you write a delta. If the delta adds behavior
   that a non-goal excludes, or removes behavior that a goal needs, stop. Quote the non-goal or
   goal, and ask the user. Never change `VISION.md` to fit a requirement.
-- Apply the delta to `REQUIREMENTS.md`, and commit it first, with no test or code. Then, for each
-  behavior, write a failing test tagged with the id. Then write the code.
+- Apply the delta to `REQUIREMENTS.md`. Commit it first, with the contract changes and no test
+  or code. Then, for each behavior, write a failing test tagged with the id, then the code.
 
 ## Tests and tags
 
