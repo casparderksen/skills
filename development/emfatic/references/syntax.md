@@ -116,12 +116,13 @@ multiplicity: `String`, `ecore.EMap<String, Book>`, `library.Book[*]`.
 
 Emfatic resolves a name in this order:
 
-1. A simple name: a classifier of the same package.
-2. A simple name: a basic type.
-3. A simple or qualified name: from the same package outwards to the main package, through the
+1. A simple name: a type parameter of the class or the operation.
+2. A simple name: a classifier of the same package.
+3. A simple name: a basic type.
+4. A simple or qualified name: from the same package outwards to the main package, through the
    names of sub-packages (`sub.Shelf`).
-4. A qualified name: `pkg.Name`, where `pkg` is the name of an imported `EPackage`. The Ecore
-   package has the name `ecore`.
+5. A qualified name: `pkg.Name`, where `pkg` is the name of an imported `EPackage`. The Ecore
+   package has the name `ecore`. Emfatic tries the Ecore package before the imports.
 
 A type that does not resolve gets the error "Failed to resolve type". The feature has no type.
 

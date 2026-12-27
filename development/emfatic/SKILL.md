@@ -63,11 +63,20 @@ fix the Emfatic loader of a build, read [`references/compile-java.md`](reference
   Write `~` before it: `~id`. The `~` is not part of the name.
 - Quote an instance class that has a keyword in its name:
   `datatype XmlDate : "javax.xml.datatype.XMLGregorianCalendar";`.
-- Classifier names are unique in a package. Feature names are unique in a class.
+- Classifier names are unique in a package.
 
 ## Types
 
-- A simple name resolves to the same package, then the basic types, then the enclosing packages.
+- A simple name resolves in this order. The first match wins.
+  1. A type parameter of the class or the operation.
+  2. A classifier of the same package.
+  3. A basic type.
+  4. A classifier of an enclosing package, from the innermost package outward.
+- In a sub-package, a basic type hides a classifier of an enclosing package. In
+  `package billing { ... }`, `String` is `EString`, also when the main package declares
+  `class String`.
+- A qualified name resolves as a path of sub-packages from the same package or an enclosing
+  package, then from the Ecore package, then from each import.
 - Basic types: Java names (`String`, `int`, `Integer`, `boolean`, `Date`, `Object`, ...) and some
   Ecore names (`EString`, `EInt`, `EBigDecimal`, `EObject`, `EClass`, ...), see the
   [table](references/syntax.md#basic-types). Write `ecore.` before other Ecore classifiers:
@@ -113,9 +122,13 @@ Apply when you write or review a model.
 - `unique`, `ordered`, and `resolve` are true by default. Write `!` before one to make it false.
 - `val` is a containment: the container owns the object. An object has at most one container.
   `ref` is an association without ownership.
+- A feature name is unique in all features of a class: its own features and the features of
+  all its supertypes. Two supertypes cannot declare the same feature name. EMF reports a clash.
 - Opposites: write `#name` on both ends: `val Book[*]#library books;` and
   `ref Library[1]#books library;`.
   - Write the multiplicity before `#`: `Book[*]#library`.
+  - Emfatic looks up `#name` in the features of the supertypes first, then in the features of
+    the type. The first feature with the name wins.
   - Declare the opposite in the type of the reference, not in a superclass.
   - At most one end is `val`.
 - Only `attr` takes a default value: `true`, `false`, an integer, a string, or a character.

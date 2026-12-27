@@ -259,6 +259,44 @@ class SemanticTest(unittest.TestCase):
         text = HEADER + "class A {\n  ref B#x b;\n}\nclass B {\n  attr int x;\n}\n"
         self.assertIn("ClassCastException", messages(text, "error")[0])
 
+    def test_basic_type_before_enclosing_package(self):
+        text = HEADER + "class String {\n}\npackage billing {\n  class Payment {\n    attr String note;\n  }\n}\n"
+        self.assertEqual(run(text), [])
+        own = HEADER + "class String {\n}\nclass Payment {\n  attr String note;\n}\n"
+        self.assertIn("is a class", messages(own, "error")[0])
+
+    def test_opposite_is_found_in_supertype_first(self):
+        text = HEADER + "abstract class Entry {\n  ref Order order;\n}\nclass Line extends Entry {\n" \
+                        "  attr String order;\n}\nclass Order {\n  val Line[*]#order lines;\n}\n"
+        found = messages(text, "error")
+        self.assertFalse(any("is an attribute" in m for m in found), found)
+        swapped = HEADER + "abstract class Entry {\n  attr String order;\n}\nclass Line extends Entry {\n" \
+                           "  ref Order#lines order;\n}\nclass Order {\n  val Line[*]#order lines;\n}\n"
+        self.assertTrue(any("'order' is an attribute" in m for m in messages(swapped, "error")))
+
+    def test_feature_name_clashes_with_inherited_feature(self):
+        text = HEADER + "class Base {\n  attr int x;\n}\nclass Mid extends Base {}\n" \
+                        "class Sub extends Mid, Base {\n  attr int x;\n  attr int y;\n}\n"
+        found = run(text)
+        self.assertEqual([(f.severity, f.line) for f in found], [("error", 8)])
+        self.assertIn("inherited from 'Base'", found[0].message)
+
+    def test_feature_name_clashes_between_supertypes(self):
+        text = HEADER + "class A {\n  attr int x;\n}\nclass B {\n  attr int x;\n}\n" \
+                        "class C extends A, B {}\nclass D extends C {}\n"
+        found = run(text)
+        self.assertEqual([(f.severity, f.line) for f in found], [("error", 9)])
+        self.assertIn("inherits 'x' from both 'A' and 'B'", found[0].message)
+
+    def test_diamond_inherits_one_feature(self):
+        text = HEADER + "class Base {\n  attr int x;\n}\nclass L extends Base {}\nclass R extends Base {}\n" \
+                        "class J extends L, R {}\n"
+        self.assertEqual(run(text), [])
+
+    def test_inherited_clash_is_reported_once(self):
+        text = HEADER + "class A {\n  attr int x;\n}\nclass B extends A {\n  attr int x;\n}\nclass C extends B {}\n"
+        self.assertEqual([f.line for f in run(text)], [7])
+
 
 class AnnotationTest(unittest.TestCase):
     def test_unknown_genmodel_key_is_warning(self):

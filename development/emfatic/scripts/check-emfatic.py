@@ -633,6 +633,7 @@ class Checker:
         self.imports = imports
         self.findings: List[Finding] = []
         self.labels = dict(BUILTIN_LABELS)
+        self.package_of = {id(c): p for p in self.packages(root) for c in p.classifiers}
 
     def add(self, severity: str, tok: Token, message: str):
         self.findings.append(Finding(severity, tok.line, tok.col, message))
@@ -690,6 +691,7 @@ class Checker:
             for t in c.map_types:
                 self.resolve(t, pkg, scope)
             self.duplicates([(f.name, f.tok) for f in c.features], f"class '{c.name}' already declares '{{}}'")
+            self.check_inherited_names(c, pkg)
             self.check_identifiers(c)
             self.duplicates([(name, tok) for name, tok, _ in c.literals], f"enum '{c.name}' already declares '{{}}'")
             seen = set()
@@ -713,6 +715,28 @@ class Checker:
                 op_scope = scope | {name for name, _ in op.type_params}
                 for ref in ([op.result] if op.result else []) + [p.type for p in op.params] + op.throws:
                     self.resolve(ref, pkg, op_scope)
+
+    def check_inherited_names(self, c: Classifier, pkg: Package):
+        """Report a feature name that is not unique in eAllStructuralFeatures, once: in the class where it starts."""
+        inherited = {}  # name -> [(owner, feature)]
+        for owner, g in self.all_features(c):
+            if owner is not c:
+                inherited.setdefault(g.name, []).append((owner, g))
+        for f in c.features:
+            if f.name in inherited:
+                self.add("error", f.tok, f"feature '{f.name}' clashes with '{f.name}' inherited from "
+                                         f"'{inherited[f.name][0][0].name}': EMF requires feature names to be "
+                                         f"unique, also against inherited features")
+        # A clash that a direct supertype already has is reported there.
+        supers = [self.lookup(s.name, pkg) for s in c.supers]
+        known = [{id(g) for _, g in self.all_features(s)} for s in supers if s is not None and s.kind == "class"]
+        for name, found in inherited.items():
+            first_owner, first = found[0]
+            other = next((o for o, g in found[1:] if not any(id(first) in k and id(g) in k for k in known)), None)
+            if other is not None:
+                self.add("error", c.tok, f"class '{c.name}' inherits '{name}' from both '{first_owner.name}' and "
+                                         f"'{other.name}': EMF requires feature names to be unique, also against "
+                                         f"inherited features")
 
     def check_identifiers(self, c: Classifier):
         ids = [f for f in c.features if f.is_id]
@@ -750,6 +774,15 @@ class Checker:
             scope = scope.parent
         return None
 
+    def lookup(self, name: str, pkg: Package) -> Optional[Classifier]:
+        """Find the local classifier of a type name. A simple name finds a classifier of pkg, then a basic type,
+        and only then a classifier of an enclosing package. Return None for a basic type."""
+        if "." not in name:
+            own = next((c for c in pkg.classifiers if c.name == name), None)
+            if own is not None or name in BASIC_TYPES:
+                return own
+        return self.find_classifier(name, pkg)
+
     def resolve(self, ref: TypeRef, pkg: Package, type_params: set) -> Optional[str]:
         """Report a type that Emfatic cannot resolve. Return "class", "datatype", or None when not known."""
         for arg in ref.args:
@@ -757,7 +790,7 @@ class Checker:
         name = ref.name
         if name == "?" or "$" in name or name in type_params:
             return None
-        local = self.find_classifier(name, pkg)
+        local = self.lookup(name, pkg)
         if local is not None:
             return "datatype" if local.kind in ("datatype", "enum") else "class"
         if "." not in name:
@@ -801,22 +834,20 @@ class Checker:
     def check_opposite(self, f: Feature, pkg: Package):
         if f.type.name == "?" or "$" in f.type.name:
             return
-        target = self.find_classifier(f.type.name, pkg)
+        target = self.lookup(f.type.name, pkg)
         if target is None or target.kind != "class":
             return
-        other = next((g for g in target.features if g.name == f.opposite), None)
+        # Emfatic calls EClass.getEStructuralFeature: the first feature with the name in eAllStructuralFeatures.
+        owner, other = next(((o, g) for o, g in self.all_features(target) if g.name == f.opposite), (None, None))
         if other is None:
-            inherited = self.find_feature(target, f.opposite, pkg, set())
-            owner = self.owner_of(inherited, pkg) if inherited else None
-            if owner is not None:
-                self.add("error", f.opposite_tok, f"opposite '{f.opposite}' is declared in '{owner.name}', not in "
-                                                  f"'{target.name}': make the reference type '{owner.name}'")
-            else:
-                self.add("error", f.opposite_tok, f"'{target.name}' has no reference '{f.opposite}': Emfatic sets "
-                                                  f"no opposite, without an error")
+            self.add("error", f.opposite_tok, f"'{target.name}' has no reference '{f.opposite}': Emfatic sets "
+                                              f"no opposite, without an error")
         elif other.kind == "attr":
             self.add("error", f.opposite_tok, f"opposite '{f.opposite}' is an attribute: Emfatic fails with a "
                                               f"ClassCastException; an opposite must be a reference")
+        elif owner is not target:
+            self.add("error", f.opposite_tok, f"opposite '{f.opposite}' is declared in '{owner.name}', not in "
+                                              f"'{target.name}': make the reference type '{owner.name}'")
         elif other.opposite is None:
             self.add("error", f.opposite_tok, f"the opposite is declared on one end only: write '#{f.name}' on "
                                               f"'{target.name}.{other.name}'")
@@ -827,27 +858,20 @@ class Checker:
             self.add("error", f.tok, f"both ends of '{f.name}' and '{other.name}' are containments ('val'); make "
                                      f"the end that points to the container 'ref'")
 
-    def find_feature(self, c: Classifier, name: str, pkg: Package, seen: set) -> Optional[Feature]:
-        if c.name in seen:
-            return None
-        seen.add(c.name)
-        found = next((f for f in c.features if f.name == name), None)
-        if found:
-            return found
+    def super_classes(self, c: Classifier, visited: set) -> List[Classifier]:
+        """The supertypes in the order of EClass.getEAllSuperTypes: depth first in 'extends' order, each supertype
+        after its own supertypes, each once. Safe for cycles."""
+        result = []
         for s in c.supers:
-            parent = self.find_classifier(s.name, pkg)
-            if parent is not None and parent.kind == "class":
-                found = self.find_feature(parent, name, pkg, seen)
-                if found:
-                    return found
-        return None
+            parent = self.lookup(s.name, self.package_of[id(c)])
+            if parent is not None and parent.kind == "class" and id(parent) not in visited:
+                visited.add(id(parent))
+                result += self.super_classes(parent, visited) + [parent]
+        return result
 
-    def owner_of(self, feature: Feature, pkg: Package) -> Optional[Classifier]:
-        for p in self.packages(self.root):
-            for c in p.classifiers:
-                if any(f is feature for f in c.features):
-                    return c
-        return None
+    def all_features(self, c: Classifier) -> list:
+        """(owner, feature) in the order of EClass.getEAllStructuralFeatures: the supertypes, then the own features."""
+        return [(o, f) for o in self.super_classes(c, {id(c)}) + [c] for f in o.features]
 
     def check_annotations(self, kind: str, annotations: List[Annotation]):
         counts = {}
