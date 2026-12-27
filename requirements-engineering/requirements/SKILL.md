@@ -28,6 +28,8 @@ a requirement.
 | interface | The operations that a component offers to its consumers. |
 | requirement | One EARS statement with a stable id. Kinds: functional (`Fn.m`, what it does at its interface), quality (`Qn.m`, how well, for one ISO/IEC 25010 characteristic), and constraint (`Cn.m`, a restriction on the solution, for example a platform). Its scope is a component or the system. |
 | requirements delta | A list of requirement changes: new, reworded, or removed. |
+| assumption | A fact about the environment (other systems, users, hardware, input data) that the component relies on and does not check. Id `An`. Not a requirement. |
+| contract | A file that the team edits to define the shape of an interface: OpenAPI, AsyncAPI, JSON Schema, or `.proto`. The code is generated from it or tested against it. A file generated from code is not a contract. |
 
 ## Modes
 
@@ -60,6 +62,13 @@ Start from [`references/requirements-template.md`](references/requirements-templ
 
 - `## Interface`: each operation as verb-noun, with no transport. Each operation traces to
   exactly one functional group.
+- Contract: link it once in `## Interface`. Keep the verb-noun names. The contract is the only
+  home of the shape:
+  - Statements use its field names. Never repeat its types, formats, required flags, enums, or
+    status codes. State only what it cannot: conditions, order, side effects, states, timing.
+  - One constraint for each contract: `The <component> shall conform to [<file>](<path>).` Tag
+    the tests that validate against the contract.
+  - A contract of another party goes in `## References`.
 - Then three sections, in this order:
   - `## Functional requirements`: one group `### Fn: <verb-noun title>` for each interface
     operation or use case.
@@ -73,6 +82,9 @@ Start from [`references/requirements-template.md`](references/requirements-templ
   group.
 - Statement line: `- <Kn.m>: <EARS statement>`. `K` is `F`, `Q`, or `C`. Each kind has its own
   numbers.
+- Rule or state table instead of statement lines: for three or more statements of a group that
+  differ only in condition and response values, or for one state machine with three or more
+  states. Format: [`references/tables.md`](references/tables.md).
 - EARS patterns, only these:
   - Ubiquitous: `The <component> shall <response>.`
   - Event-driven: `When <trigger>, the <component> shall <response>.`
@@ -83,11 +95,16 @@ Start from [`references/requirements-template.md`](references/requirements-templ
 - Use only `shall`, never `should` or `may`. The subject is the component name. Write error and
   edge cases with `If … then` or `While`.
 - If the project has a `GLOSSARY.md`, use its terms, in bold.
-- Optional `_(why: …)_`: one clause with the reason. It is not a trace target. A reason that
-  needs rejected alternatives is an ADR.
+- Optional `_(why: …)_`: one clause with the reason, or an assumption id (`_(why: A2)_`). It is
+  not a trace target. A reason that needs rejected alternatives is an ADR.
+- Optional `## Assumptions`, after `## Constraints`: `- An: <fact>.` No `shall`, tag, or marker.
+  If the component must handle the fact being false, write an `If … then` statement instead.
+  Write no code for a case that an assumption excludes. If a change, bug report, or test
+  contradicts an assumption: stop, quote it, and ask the user.
 - Optional `## References`: external standards that the component conforms to. Tests do not
   verify them.
-- No `## Entities` (the glossary owns terms) and no `## Decisions` (ADRs own decisions).
+- No `## Entities` (the glossary owns terms), `## Decisions` (ADRs own decisions), examples,
+  data models, or diagrams. An example that defines behavior is a statement or a table row.
 - Never cite specs, plans, untracked files, or ADRs.
 
 **Verification marker.** A test is the default verification. If no automated test can verify a
@@ -105,7 +122,8 @@ heading for each, instead of `## Components`.
 
 ## Ids and change
 
-Ids are stable. Never renumber. Never reuse a removed id.
+Ids are stable, also for table rows and assumptions (`An`). Never renumber. Never reuse a
+removed id.
 
 | Change | Action |
 |---|---|
@@ -140,6 +158,8 @@ before you change tests or code: in the spec, or if there is no spec, to the use
 - `(reworded)` is only for the same meaning. A new meaning is a `(removed)` line and a
   `(new, replaces …)` line.
 - A `(removed)` line quotes the removed statement, so that the reviewer sees what goes.
+- A table row: write the full EARS statement of lead-in and row.
+- An assumption: the same lines, for example `outbox/A2 (new): …`.
 - If the project has a `VISION.md`, read it before you write a delta. If the delta adds behavior
   that a non-goal excludes, or removes behavior that a goal needs, stop. Quote the non-goal or
   goal, and ask the user. Never change `VISION.md` to fit a requirement.
@@ -186,3 +206,5 @@ asserts what its statement says.
 | Code before the tagged test | Write the failing tagged test first. |
 | Marker on a statement that a test can verify | Remove the marker. Write the test. |
 | Tag on a test of an internal class | Remove the tag. |
+| Statement repeats the shape of the contract | Name the field only. |
+| Code for a case that an assumption excludes | Remove it, or replace the assumption with an `If … then` statement. |

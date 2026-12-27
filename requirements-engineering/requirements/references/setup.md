@@ -11,6 +11,7 @@ If a step says stop, stop and wait for the user.
 
 1. **Read the sources:**
    - the public interface of the code, and its tests;
+   - contracts, for example OpenAPI or JSON Schema. A file generated from code is code;
    - user docs and `README.md` files;
    - `GLOSSARY.md`, for the terms;
    - `VISION.md`, if it exists: its users and goals point to interface operations. Draft no
@@ -25,7 +26,11 @@ If a step says stop, stop and wait for the user.
    `[source: test test_resets_after_window]`, `[source: README]`, `[source: code Outbox.send]`,
    `[source: spec 2024-03-relay.md]`.
    - If sources disagree, ask the user which one is correct. Do not choose.
-   - Flag each statement that only the code supports: `[code only: confirm]`. It can be a bug.
+   - Flag each statement or assumption that only the code supports: `[code only: confirm]`. It
+     can be a bug.
+   - Use a rule or state table where [`SKILL.md`](../SKILL.md) says so.
+   - Propose assumptions, with sources: inputs and systems that the code relies on and does not
+     check.
    - **Stop. Wait for the user to confirm the statements of the component.**
 4. **Write `REQUIREMENTS.md`** with the confirmed statements, without the source notes. Add
    `req:` tags to the existing tests that assert a statement. A test that asserts several facts
@@ -42,7 +47,7 @@ If a step says stop, stop and wait for the user.
 
 End with one list for each item:
 
-- Statements that only the code supports, and the answer of the user for each.
+- Statements and assumptions that only the code supports, and the answer of the user for each.
 - Disagreements between sources, and the answer of the user for each.
 - `gap` findings of the check.
 - Interface tests that match no statement.

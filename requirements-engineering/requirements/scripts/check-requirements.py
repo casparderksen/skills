@@ -32,6 +32,8 @@ SKIPPED_DIRS = {"target", "build", "dist", "node_modules", "coverage", "playwrig
 REQUIREMENT_SECTIONS = {"## functional requirements", "## quality requirements", "## constraints"}
 
 STATEMENT = re.compile(r"^- ([FQC]\d+\.\d+): ")
+# A table row whose first cell is an id is a statement too: the lead-in sentence above the table and the row form it.
+TABLE_ROW = re.compile(r"^\|\s*([FQC]\d+\.\d+)\s*\|")
 # An indented, non-blank line that is not a list item or a heading continues the statement above it.
 CONTINUATION = re.compile(r"^\s+(?![-*+]\s|\d+[.)]\s|#)\S")
 MARKER = re.compile(r"_\(verified by: (?:inspection|analysis|demonstration)\)_")
@@ -99,7 +101,7 @@ def _read_requirements(root: Path, components: dict, mapped: bool, findings: lis
             if text.startswith("## "):
                 section = text.rstrip().lower()
                 continue
-            statement = STATEMENT.match(text)
+            statement = STATEMENT.match(text) or TABLE_ROW.match(text)
             if section not in REQUIREMENT_SECTIONS or not statement:
                 continue
             key = (component, statement.group(1))
@@ -107,7 +109,7 @@ def _read_requirements(root: Path, components: dict, mapped: bool, findings: lis
                 findings.append(Finding("duplicate-id", relative, number, f"{_label(key)} is already defined"))
                 continue
             statement_lines = [text]
-            for continuation in lines[number:]:
+            for continuation in lines[number:] if text.startswith("- ") else []:
                 if not CONTINUATION.match(continuation):
                     break
                 statement_lines.append(continuation)

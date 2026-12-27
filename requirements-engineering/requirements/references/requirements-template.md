@@ -9,6 +9,8 @@ Replace each `{placeholder}`.
 
 ## Interface
 
+Contract: [`{contract file}`]({path}) (if a contract defines the interface)
+
 - `{verb-noun}`: {what the operation does}
 
 ## Functional requirements
@@ -30,6 +32,10 @@ Replace each `{placeholder}`.
 ### C1: {Subject}
 
 - C1.1: The {component} shall {response}.
+
+## Assumptions
+
+- A1: {Environment fact that the component relies on and does not check.}
 
 ## References
 

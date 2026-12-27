@@ -98,7 +98,8 @@ in the same change:
 | Fact | Home | Update when | Skill |
 |---|---|---|---|
 | Product vision: why the product exists, users, goals, non-goals, quality goals, context | `VISION.md` | The product owner changes the direction | `product-vision` |
-| Required behavior and constraints | `REQUIREMENTS.md`; `REQUIREMENTS-MAP.md` lists the components | Behavior changes; a component is added or removed | `requirements` |
+| Required behavior, constraints, and assumptions | `REQUIREMENTS.md`; `REQUIREMENTS-MAP.md` lists the components | Behavior changes; a component is added or removed | `requirements` |
+| Interface shape: operations, messages, fields, types | Contract that the team edits (OpenAPI, AsyncAPI, JSON Schema, `.proto`); `REQUIREMENTS.md` links it | The interface changes | `requirements` |
 | Domain term | `GLOSSARY.md`; `GLOSSARY-MAP.md` lists the bounded contexts | A term is added, changed, or removed | `glossary` |
 | Decision | `docs/adr/` or `<module>/docs/adr/` | A decision meets the criteria of the `adr-for-agents` skill | `adr-for-agents` |
 | Global overview: what the system does, modules, status, open issues | Root `README.md` | The overview no longer matches the system | `readme-docs` |
@@ -107,6 +108,17 @@ in the same change:
 | Rules of conduct and how to report a violation | `CODE_OF_CONDUCT.md` | The reporting contact or the enforcement process changes | `code-of-conduct` |
 | Use of the system | `docs/user/` | Behavior or configuration changes; a bug or limitation is found (known limitation on the page of the feature) | `user-docs` |
 | Standing rule for agents; the most used and important commands | `CLAUDE.md` | A rule or one of these commands is added or changed | — |
+
+Content without its own document:
+
+| Content | Where it goes |
+|---|---|
+| Example that defines behavior | Statement or table row in `REQUIREMENTS.md` |
+| Illustrative example, sample input and output | Nowhere. Tagged tests verify the statement. |
+| Data model | Concepts and relations: `GLOSSARY.md`. Data rules: statements or the contract. Storage: the code. |
+| Flow across components | Required behavior: system-scope requirements. How components do it: `docs/internal/`. |
+| User stories, mockups, research notes | The spec, as history. A qualifying decision: an ADR. |
+| Open questions | Issue tracker, or open issues in the root `README.md`. Never the requirements. |
 
 ## Progressive disclosure
 
@@ -157,4 +169,5 @@ Documentation is self-contained, so that it does not drift.
 | Code commit before the requirements, glossary, and ADR commit | Commit the requirements, glossary, and ADRs first, without code. |
 | Documentation that links to a spec or plan | Write the fact into the documentation. |
 | Fact repeated in two documents, outside the three exceptions | Keep the fact in its home from the routing table. Link to it. |
+| Data model, examples file, or diagram next to the requirements | Route it by the table of content without its own document. |
 | Load all documentation at the start of a task | Start at `CLAUDE.md`. Follow links only as far as the task needs. |

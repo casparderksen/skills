@@ -137,6 +137,36 @@ class CheckTest(unittest.TestCase):
         })
         self.assertEqual(self.findings(root), {("duplicate-id", "REQUIREMENTS.md", 8)})
 
+    def test_table_rows_with_ids_are_requirements(self):
+        table = (
+            "# Pricing\n\n## Functional requirements\n\n### F1: Price order\n\n"
+            "When an order is priced, the pricing shall apply the discount of the matching row:\n\n"
+            "| Id | Tier | Discount |\n|---|---|---|\n"
+            "| F1.1 | gold | 10 % |\n"
+            "|F1.2|standard|0 %|\n"
+        )
+        root = self.make_repo({"REQUIREMENTS.md": table, "src/T.java": '@Tag("req:F1.1")'})
+        self.assertEqual(self.findings(root), {("gap", "REQUIREMENTS.md", 12)})
+
+    def test_marker_in_table_row(self):
+        table = (
+            "# Pricing\n\n## Quality requirements\n\n### Q1: Security\n\n"
+            "| Id | Role | Access |\n|---|---|---|\n"
+            "| Q1.1 | admin | full _(verified by: inspection)_ |\n"
+        )
+        root = self.make_repo({"REQUIREMENTS.md": table, "src/T.java": "class T {}"})
+        self.assertEqual(self.findings(root), {("verified-by", "REQUIREMENTS.md", 9)})
+
+    def test_duplicate_id_in_table_row(self):
+        table = SINGLE + "\n| Id | State |\n|---|---|\n| F1.1 | draft |\n"
+        root = self.make_repo({"REQUIREMENTS.md": table, "src/T.java": '@Tag("req:F1.1")'})
+        self.assertEqual(self.findings(root), {("duplicate-id", "REQUIREMENTS.md", 11)})
+
+    def test_table_rows_outside_requirement_sections_ignored(self):
+        requirements = SINGLE + "\n## Assumptions\n\n- A1: The broker delivers each message at least once.\n\n| F1.7 | x |\n"
+        root = self.make_repo({"REQUIREMENTS.md": requirements, "src/T.java": '@Tag("req:F1.1")'})
+        self.assertEqual(check.check(root), [])
+
     def test_ids_outside_statement_lines_ignored(self):
         requirements = (
             "# Outbox\n\n## Interface\n\n- F1.4: not a requirement\n\n"
