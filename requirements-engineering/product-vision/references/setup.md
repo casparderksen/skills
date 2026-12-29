@@ -10,8 +10,9 @@ Thus each proposal names its source, and the product owner confirms each section
 If a step says stop, stop and wait for the product owner.
 
 1. **Read the sources**, if the project has any: `README.md` files, user docs, `CLAUDE.md`,
-   `REQUIREMENTS-MAP.md` and the root `REQUIREMENTS.md`, and `GLOSSARY.md` for the terms. Read
-   old specs and plans as history. Do not use ADRs: they hold decisions, not the vision.
+   `REQUIREMENTS-MAP.md` and `docs/requirements/REQUIREMENTS.md`, and `GLOSSARY-MAP.md` and
+   `docs/glossary/GLOSSARY.md` for the terms. Read old specs and plans as history. Do not use
+   ADRs: they hold decisions, not the vision.
 2. **Prepare a proposal for each section**, with its source: `[source: README]`,
    `[source: requirements system/C1.1]`. A section with no source has no proposal. Docs list
    features. Propose the outcome for the users, not the feature.

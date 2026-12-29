@@ -1,7 +1,8 @@
 # `REQUIREMENTS-MAP.md` template
 
-Replace each `{placeholder}`. Do not write the `system` line until the root
-`REQUIREMENTS.md` exists.
+Replace each `{placeholder}`. Do not write the `system` line until
+`docs/requirements/REQUIREMENTS.md` exists. If a module holds several components, add
+`{component}/` to the path.
 
 ```markdown
 # Requirements Map
@@ -10,6 +11,6 @@ Replace each `{placeholder}`. Do not write the `system` line until the root
 
 ## Components
 
-- [system](./REQUIREMENTS.md): {purpose of the requirements with system scope}
-- [{component}](./{path}/REQUIREMENTS.md): {one-line purpose}
+- [system](docs/requirements/REQUIREMENTS.md): {purpose of the requirements with system scope}
+- [{component}]({module}/docs/requirements/REQUIREMENTS.md): {one-line purpose}
 ```

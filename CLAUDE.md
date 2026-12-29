@@ -25,5 +25,5 @@ Markdown. The requirements check is Python 3.9 or later, with the standard libra
 
 - Overview: [`README.md`](README.md)
 - How to contribute: [`CONTRIBUTING.md`](CONTRIBUTING.md)
-- Glossary: [`GLOSSARY.md`](GLOSSARY.md)
+- Glossary: [`GLOSSARY.md`](docs/glossary/GLOSSARY.md)
 - Decisions: [`docs/adr/`](docs/adr/)

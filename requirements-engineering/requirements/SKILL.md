@@ -45,17 +45,21 @@ inbound ports are its interface; an adapter only if its protocol is a contract, 
 public HTTP API or a message format), the public API of a published library artifact, a CLI
 command, or a BCE business component.
 
-- One component: one `REQUIREMENTS.md` at the root, no map, bare ids (`F1.2`).
-- Several components: `REQUIREMENTS-MAP.md` at the root lists them. The `REQUIREMENTS.md` of each
-  component is in its folder. Ids have the component name as prefix: `outbox/F1.2`.
-- Requirements with system scope go in the root `REQUIREMENTS.md`. A map lists it under the
-  reserved name `system`, with the prefix `system`: `system/Q1.1`.
+- One component: one `docs/requirements/REQUIREMENTS.md`, no map, bare ids (`F1.2`).
+- Several components: `REQUIREMENTS-MAP.md` at the repository root lists them. The
+  `REQUIREMENTS.md` of each component is in `<module>/docs/requirements/` of the module that
+  holds it. If a module holds several components, each has a subfolder:
+  `<module>/docs/requirements/<component>/`. Ids have the component name as prefix:
+  `outbox/F1.2`.
+- Requirements with system scope go in the root `docs/requirements/REQUIREMENTS.md`. A map lists
+  it under the reserved name `system`, with the prefix `system`: `system/Q1.1`.
 - Create a file only when you need it: the map for the second component, and in a repository
   with a map, the root file for the first requirement with system scope.
 
 To split one component into several, do these steps in one commit: move the statements to the
-`REQUIREMENTS.md` of each new component folder and keep their numbers; keep the system-scope
-statements in the root file; write `REQUIREMENTS-MAP.md`; add the prefix to each `req:` tag.
+`REQUIREMENTS.md` of each new component and keep their numbers; keep the system-scope
+statements in the root file; write `REQUIREMENTS-MAP.md`; add the prefix to each `req:` tag; if
+`CLAUDE.md` links `REQUIREMENTS.md`, link `REQUIREMENTS-MAP.md` instead.
 
 ## `REQUIREMENTS.md`
 

@@ -14,8 +14,7 @@ or untracked files.
 
 ## Location
 
-The source is in `docs/user/`. Only `docs/user/` is published. `docs/internal/`, `docs/adr/`, and
-`docs/decisions/` are never published.
+The source is in `docs/user/`.
 
 ## One Diátaxis type per page
 

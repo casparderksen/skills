@@ -31,7 +31,7 @@ folder, and are not distributed.
    `python3 -m unittest discover -s tests -p 'test_*.py'`.
 4. Update the documents that the change affects, as the `living-docs` skill describes. For
    example, record a decision in `docs/adr/` with the `adr-for-agents` skill, or define a new
-   term in [`GLOSSARY.md`](GLOSSARY.md).
+   term in [`GLOSSARY.md`](docs/glossary/GLOSSARY.md).
 5. List each new skill in the Overview of [`README.md`](README.md). If the skill is based on
    other work, credit the source. Add the skill to the Usage section of `README.md`: when it
    triggers automatically, and its modes, if it has any.

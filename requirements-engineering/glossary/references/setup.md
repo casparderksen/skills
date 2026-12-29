@@ -26,8 +26,10 @@ Do the steps in this order. If a step tells you to stop, stop and wait for the u
      words under `_Avoid_`. Ask the user which term is correct. Do not choose.
    - If sources use one word for two concepts, ask the user to name each concept.
    - Flag each term that only one source uses: `[one source: confirm]`.
+   - Propose the terms with one meaning in all bounded contexts for the system glossary.
    - **Stop. Wait for the user to confirm the entries of the bounded context.**
-4. **Write `GLOSSARY.md`** with the confirmed entries. Start from
+4. **Write each `GLOSSARY.md`** in the folder that **File structure** in
+   [`SKILL.md`](../SKILL.md) gives, with the confirmed entries. Start from
    [`glossary-template.md`](glossary-template.md). Remove the source notes. If there are several
    bounded contexts, write `GLOSSARY-MAP.md` from
    [`glossary-map-template.md`](glossary-map-template.md).

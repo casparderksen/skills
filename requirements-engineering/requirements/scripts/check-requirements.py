@@ -26,7 +26,8 @@ FAILING_KINDS = {
 # "verified-by" is reported so that marked statements stay visible; it never fails.
 
 MAP_FILE = "REQUIREMENTS-MAP.md"
-REQUIREMENTS_FILE = "REQUIREMENTS.md"
+# Without a map, the only component is the system: its file is in the root docs folder.
+SYSTEM_FILE = "docs/requirements/REQUIREMENTS.md"
 # Directories whose name starts with "." are skipped too: they hold tool state, installed skills, and worktrees.
 SKIPPED_DIRS = {"target", "build", "dist", "node_modules", "coverage", "playwright-report", "test-results"}
 REQUIREMENT_SECTIONS = {"## functional requirements", "## quality requirements", "## constraints"}
@@ -61,7 +62,7 @@ def _read_lines(path: Path, relative: str, findings: list):
 def _read_components(root: Path, findings: list) -> tuple:
     """Return (mapped, {component name or None: requirements file path})."""
     map_path = root / MAP_FILE
-    single = root / REQUIREMENTS_FILE
+    single = root / SYSTEM_FILE
     if not map_path.is_file():
         return False, ({None: single} if single.is_file() else {})
     lines = _read_lines(map_path, MAP_FILE, findings)
@@ -83,7 +84,7 @@ def _read_components(root: Path, findings: list) -> tuple:
         else:
             components[name] = path
     if single.is_file() and single.resolve() not in components.values():
-        findings.append(Finding("missing-component", MAP_FILE, 0, f"{REQUIREMENTS_FILE} is not listed as [system]"))
+        findings.append(Finding("missing-component", MAP_FILE, 0, f"{SYSTEM_FILE} is not listed as [system]"))
     return True, components
 
 

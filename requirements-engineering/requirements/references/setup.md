@@ -14,7 +14,7 @@ If a step says stop, stop and wait for the user.
    - contracts, for example OpenAPI or JSON Schema. A file generated from code is code;
    - rule sets, for example DMN;
    - user docs and `README.md` files;
-   - `GLOSSARY.md`, for the terms;
+   - `GLOSSARY-MAP.md` and the `GLOSSARY.md` files, for the terms;
    - `VISION.md`, if it exists: its users and goals point to interface operations. Draft no
      statement for behavior that a non-goal excludes;
    - old specs and plans, as history. Check each claim against the code.
@@ -33,7 +33,8 @@ If a step says stop, stop and wait for the user.
    - Propose assumptions, with sources: inputs and systems that the code relies on and does not
      check.
    - **Stop. Wait for the user to confirm the statements of the component.**
-4. **Write `REQUIREMENTS.md`** with the confirmed statements, without the source notes. Add
+4. **Write `REQUIREMENTS.md`**, in the folder that **Components and placement** in
+   [`SKILL.md`](../SKILL.md) gives, with the confirmed statements, without the source notes. Add
    `req:` tags to the existing tests that assert a statement. A test that asserts several facts
    gets one tag for each fact. Report it: each test must assert one fact.
 5. **Run the check**, as `SKILL.md` says. A non-zero exit code is expected here.
