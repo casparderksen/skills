@@ -5,12 +5,12 @@ description: >
   Use only when the project has a REQUIREMENTS.md or REQUIREMENTS-MAP.md, when the CLAUDE.md of
   the project says to follow living-docs, or when the user asks for requirements. In such a
   project, use when you add, change, or remove behavior of a system. Use when you write or edit
-  a REQUIREMENTS.md or REQUIREMENTS-MAP.md. Use when you turn a spec, plan, or user request into
-  requirement changes. Use when you tag tests with requirement ids (req:F1.2, req:outbox/F1.2),
-  check traceability between requirements and tests, or add req: test tags to an existing
-  codebase. Use when a project has no REQUIREMENTS.md, and the user asks to draft, extract,
-  reverse-engineer, set up, or bootstrap requirements from existing code, tests, docs, or old
-  specs.
+  a REQUIREMENTS.md, its group files, or REQUIREMENTS-MAP.md. Use when you turn a spec, plan, or
+  user request into requirement changes. Use when you tag tests with requirement ids (req:F1.2,
+  req:outbox/F1.2), check traceability between requirements and tests, or add req: test tags to
+  an existing codebase. Use when a project has no REQUIREMENTS.md, and the user asks to draft,
+  extract, reverse-engineer, set up, or bootstrap requirements from existing code, tests, docs,
+  or old specs.
 ---
 
 # Requirements
@@ -27,6 +27,8 @@ a requirement.
 | bounded context | A boundary within which one set of terms applies. It holds one or more components. |
 | interface | The operations that a component offers to its consumers. |
 | requirement | One EARS statement with a stable id. Kinds: functional (`Fn.m`, what it does at its interface), quality (`Qn.m`, how well, for one ISO/IEC 25010 characteristic), and constraint (`Cn.m`, a restriction on the solution, for example a platform). Its scope is a component or the system. |
+| group | The statements of one interface operation or use case (functional), one ISO/IEC 25010 characteristic (quality), or one subject (constraint), under one heading with its id and title. |
+| group file | A file that holds one functional group of a `REQUIREMENTS.md`. |
 | requirements delta | A list of requirement changes: new, reworded, or removed. |
 | assumption | A fact about the environment (other systems, users, hardware, input data) that the component relies on and does not check. Id `An`. Not a requirement. |
 | contract | A file that the team edits to define the shape of an interface: OpenAPI, AsyncAPI, JSON Schema, or `.proto`. The code is generated from it or tested against it. A file generated from code is not a contract. |
@@ -126,6 +128,21 @@ Statements:
   examples, data models, or diagrams. An example that defines behavior is a statement or table
   row.
 - **Citations.** Never cite specs, plans, untracked files, or ADRs.
+
+## Group files
+
+If a `REQUIREMENTS.md` has more than 10 functional groups, move each functional group to a group
+file in the same folder. Add each new functional group as a group file. The `REQUIREMENTS.md`
+keeps all other sections.
+
+- File name: `<group id>-<slug>.md`, for example `F2-elderly-reduction.md`. The slug is the group
+  title in kebab-case. You can shorten a long title.
+- Content: the group heading as title, then its statements: `# F2: Calculate elderly reduction`.
+- In `REQUIREMENTS.md`, a link line replaces each group, in the same place:
+  `- [F2: Calculate elderly reduction](F2-elderly-reduction.md)`.
+- Ids and tags do not change. Move all groups in one commit.
+- If the number of functional groups goes down to 10 or fewer, keep the group files.
+- Each rule for `REQUIREMENTS.md` applies to its group files.
 
 ## `REQUIREMENTS-MAP.md`
 

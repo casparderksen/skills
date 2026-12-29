@@ -29,7 +29,7 @@ change affects. Each requirement traces to its tests.
 |---|---|
 | spec | A document that describes one change, from a small fix to a whole project. After you apply the change, the spec is history. |
 | documentation delta | The section at the end of a spec that lists the changes to documentation that the change makes. |
-| requirement | One EARS statement with a stable id, in a `REQUIREMENTS.md`. |
+| requirement | One EARS statement with a stable id, in a `REQUIREMENTS.md` or one of its group files. |
 
 ## Ubiquitous language
 
@@ -98,7 +98,7 @@ in the same change:
 | Fact | Home | Update when | Skill |
 |---|---|---|---|
 | Product vision: why the product exists, users, goals, non-goals, quality goals, context | `VISION.md` | The product owner changes the direction | `product-vision` |
-| Required behavior, constraints, and assumptions | `REQUIREMENTS.md` in `docs/requirements/` of the root or the module; `REQUIREMENTS-MAP.md` at the root lists the components | Behavior changes; a component is added or removed | `requirements` |
+| Required behavior, constraints, and assumptions | `REQUIREMENTS.md` and its group files in `docs/requirements/` of the root or the module; `REQUIREMENTS-MAP.md` at the root lists the components | Behavior changes; a component is added or removed | `requirements` |
 | Interface shape: operations, messages, fields, types | Contract that the team edits (OpenAPI, AsyncAPI, JSON Schema, `.proto`); `REQUIREMENTS.md` links it | The interface changes | — |
 | Business rules of a computation: conditions, formulas, parameters | Rule set that the team edits (for example DMN); a functional group in `REQUIREMENTS.md` links it | The business rules change | `requirements` |
 | Domain term | `GLOSSARY.md` in `docs/glossary/` of the root or the module; `GLOSSARY-MAP.md` at the root lists the system and the bounded contexts | A term is added, changed, or removed | `glossary` |
@@ -128,7 +128,7 @@ Extra context costs tokens and degrades the agent. To find context for a task:
 1. Start at `CLAUDE.md`.
 2. Find the modules that the task touches. Read the `README.md` of each module, and the
    `REQUIREMENTS.md` and `GLOSSARY.md` in its `docs/requirements/` and `docs/glossary/`, if they
-   exist.
+   exist. Read only the group files that the task touches.
 3. List the files in `docs/adr/` and `docs/internal/` of each module. Read only the files whose
    names match the task.
 4. Read `VISION.md` only when you draft or change requirements.

@@ -19,6 +19,8 @@ MARKED = (
     "# Outbox\n\n## Functional requirements\n\n### F1: Send\n\n"
     "- F1.1: The outbox shall z. _(verified by: inspection)_\n"
 )
+WITH_GROUP_FILE = SINGLE + "\n- [F2: Calculate reduction](F2-reduction.md)\n"
+GROUP_FILE = "# F2: Calculate reduction\n\n- F2.1: When x, the calculation shall y.\n"
 SYSTEM = "# System\n\n## Quality requirements\n\n### Q1: Reliability\n\n- Q1.1: The system shall x.\n"
 
 
@@ -281,6 +283,38 @@ class CheckTest(unittest.TestCase):
             files[f"{skipped}/X.java"] = tag
         root = self.make_repo(files)
         self.assertEqual(self.findings(root), {("gap", "docs/requirements/REQUIREMENTS.md", 7)})
+
+    def test_group_file_statements_are_requirements(self):
+        root = self.make_repo({
+            "REQUIREMENTS-MAP.md": "# Requirements Map\n\n## Components\n\n- [outbox](outbox/docs/requirements/REQUIREMENTS.md): sends\n",
+            "outbox/docs/requirements/REQUIREMENTS.md": WITH_GROUP_FILE,
+            "outbox/docs/requirements/F2-reduction.md": GROUP_FILE,
+            "src/T.java": '@Tag("req:outbox/F1.1")\n@Tag("req:outbox/F2.1")',
+        })
+        self.assertEqual(check.check(root), [])
+
+    def test_gap_in_group_file(self):
+        root = self.make_repo({
+            "docs/requirements/REQUIREMENTS.md": WITH_GROUP_FILE,
+            "docs/requirements/F2-reduction.md": GROUP_FILE,
+            "src/T.java": '@Tag("req:F1.1")',
+        })
+        self.assertEqual(self.findings(root), {("gap", "docs/requirements/F2-reduction.md", 3)})
+
+    def test_missing_group_file(self):
+        root = self.make_repo({
+            "docs/requirements/REQUIREMENTS.md": WITH_GROUP_FILE,
+            "src/T.java": '@Tag("req:F1.1")',
+        })
+        self.assertEqual(self.findings(root), {("missing-group-file", "docs/requirements/REQUIREMENTS.md", 9)})
+
+    def test_duplicate_id_across_group_file(self):
+        root = self.make_repo({
+            "docs/requirements/REQUIREMENTS.md": WITH_GROUP_FILE,
+            "docs/requirements/F2-reduction.md": GROUP_FILE + "- F1.1: When a, the calculation shall b.\n",
+            "src/T.java": '@Tag("req:F1.1")\n@Tag("req:F2.1")',
+        })
+        self.assertEqual(self.findings(root), {("duplicate-id", "docs/requirements/F2-reduction.md", 4)})
 
     def test_main_exit_codes(self):
         clean = self.make_repo({"docs/requirements/REQUIREMENTS.md": SINGLE, "src/T.java": '@Tag("req:F1.1")'})

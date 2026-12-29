@@ -21,7 +21,8 @@ class Finding:
 
 FAILING_KINDS = {
     "gap", "unknown-id", "malformed-id", "prefix-mismatch", "marker-and-tag",
-    "duplicate-id", "missing-component", "duplicate-component", "unreadable", "empty-scan",
+    "duplicate-id", "missing-component", "duplicate-component", "missing-group-file", "unreadable",
+    "empty-scan",
 }
 # "verified-by" is reported so that marked statements stay visible; it never fails.
 
@@ -39,6 +40,8 @@ TABLE_ROW = re.compile(r"^\|\s*([FQC]\d+\.\d+)\s*\|")
 CONTINUATION = re.compile(r"^\s+(?![-*+]\s|\d+[.)]\s|#)\S")
 MARKER = re.compile(r"_\(verified by: (?:inspection|analysis|demonstration)\)_")
 MAP_ENTRY = re.compile(r"^- \[([^\]]+)\]\(([^)]+)\)")
+# A link to a group file replaces a functional group: "- [F2: Calculate reduction](F2-reduction.md)".
+GROUP_LINK = re.compile(r"^- \[F\d+: [^\]]*\]\(([^)]+)\)")
 TAG = re.compile(r"req:([^\s\"'`)\]]+)")
 VALID_TAG = re.compile(r"^(?:([a-z0-9-]+)/)?([FQC]\d+\.\d+)$")
 
@@ -102,22 +105,49 @@ def _read_requirements(root: Path, components: dict, mapped: bool, findings: lis
             if text.startswith("## "):
                 section = text.rstrip().lower()
                 continue
-            statement = STATEMENT.match(text) or TABLE_ROW.match(text)
-            if section not in REQUIREMENT_SECTIONS or not statement:
+            link = GROUP_LINK.match(text)
+            if section == "## functional requirements" and link:
+                _read_group_file(root, path.parent / link.group(1), component, requirements, findings,
+                                 (relative, number, link.group(1)))
                 continue
-            key = (component, statement.group(1))
-            if key in requirements:
-                findings.append(Finding("duplicate-id", relative, number, f"{_label(key)} is already defined"))
-                continue
-            statement_lines = [text]
-            for continuation in lines[number:] if text.startswith("- ") else []:
-                if not CONTINUATION.match(continuation):
-                    break
-                statement_lines.append(continuation)
-            requirements[key] = _Requirement(relative, number, bool(MARKER.search("\n".join(statement_lines))))
+            if section in REQUIREMENT_SECTIONS:
+                _add_statement(component, lines, number, relative, requirements, findings)
         if mapped and len(requirements) == before:
             findings.append(Finding("empty-scan", relative, 0, f"no requirements found in {component}"))
     return requirements
+
+
+def _read_group_file(root: Path, target: Path, component, requirements: dict, findings: list, link: tuple):
+    """Add the statements of a group file. The whole file is one functional group."""
+    relative, number, text = link
+    path = target.resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        findings.append(Finding("missing-group-file", relative, number, f"{text} does not exist in the repository"))
+        return
+    group_relative = path.relative_to(root).as_posix()
+    lines = _read_lines(path, group_relative, findings)
+    if lines is None:
+        return
+    for group_number in range(1, len(lines) + 1):
+        _add_statement(component, lines, group_number, group_relative, requirements, findings)
+
+
+def _add_statement(component, lines: list, number: int, relative: str, requirements: dict, findings: list):
+    """Add the statement that starts on line number, if there is one."""
+    text = lines[number - 1]
+    statement = STATEMENT.match(text) or TABLE_ROW.match(text)
+    if not statement:
+        return
+    key = (component, statement.group(1))
+    if key in requirements:
+        findings.append(Finding("duplicate-id", relative, number, f"{_label(key)} is already defined"))
+        return
+    statement_lines = [text]
+    for continuation in lines[number:] if text.startswith("- ") else []:
+        if not CONTINUATION.match(continuation):
+            break
+        statement_lines.append(continuation)
+    requirements[key] = _Requirement(relative, number, bool(MARKER.search("\n".join(statement_lines))))
 
 
 def _source_files(root: Path):

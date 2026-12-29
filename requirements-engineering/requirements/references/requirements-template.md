@@ -45,3 +45,11 @@ Contract: [`{contract file}`]({path}) (if a contract defines the interface)
 
 - {Behavior that this component does not own} (owned by `{component}`).
 ```
+
+## Group file template
+
+```markdown
+# F{n}: {Verb-noun title}
+
+- F{n}.1: When {trigger}, the {component} shall {response}.
+```
