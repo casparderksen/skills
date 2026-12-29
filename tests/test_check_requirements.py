@@ -316,6 +316,55 @@ class CheckTest(unittest.TestCase):
         })
         self.assertEqual(self.findings(root), {("duplicate-id", "docs/requirements/F2-reduction.md", 4)})
 
+    def test_group_link_outside_repository_is_missing_group_file(self):
+        outside = self.make_repo({"F2-reduction.md": GROUP_FILE})
+        root = self.make_repo({
+            "docs/requirements/REQUIREMENTS.md": SINGLE + f"\n- [F2: Calculate reduction]({outside}/F2-reduction.md)\n",
+            "src/T.java": '@Tag("req:F1.1")',
+        })
+        self.assertEqual(self.findings(root), {("missing-group-file", "docs/requirements/REQUIREMENTS.md", 9)})
+
+    def test_marker_and_table_row_in_group_file(self):
+        group = (
+            "# F2: Calculate reduction\n\n- F2.1: The calculation shall z. _(verified by: analysis)_\n\n"
+            "| Id | Tier | Reduction |\n|---|---|---|\n| F2.2 | gold | 10 % |\n"
+        )
+        root = self.make_repo({
+            "docs/requirements/REQUIREMENTS.md": WITH_GROUP_FILE,
+            "docs/requirements/F2-reduction.md": group,
+            "src/T.java": '@Tag("req:F1.1")',
+        })
+        self.assertEqual(self.findings(root), {
+            ("verified-by", "docs/requirements/F2-reduction.md", 3), ("gap", "docs/requirements/F2-reduction.md", 7),
+        })
+
+    def test_group_link_outside_functional_requirements_is_not_followed(self):
+        requirements = SINGLE + "\n## Quality requirements\n\n- [F2: Calculate reduction](F2-reduction.md)\n"
+        root = self.make_repo({
+            "docs/requirements/REQUIREMENTS.md": requirements,
+            "docs/requirements/F2-reduction.md": GROUP_FILE,
+            "src/T.java": '@Tag("req:F1.1")\n@Tag("req:F2.1")',
+        })
+        self.assertEqual(self.findings(root), {("unknown-id", "src/T.java", 2)})
+
+    def test_component_with_only_group_files_in_module_subfolder(self):
+        index = "# Outbox\n\n## Functional requirements\n\n- [F2: Calculate reduction](F2-reduction.md)\n"
+        root = self.make_repo({
+            "REQUIREMENTS-MAP.md": "# Requirements Map\n\n## Components\n\n- [outbox](docs/requirements/outbox/REQUIREMENTS.md): sends\n",
+            "docs/requirements/outbox/REQUIREMENTS.md": index,
+            "docs/requirements/outbox/F2-reduction.md": GROUP_FILE,
+            "src/T.java": '@Tag("req:outbox/F2.1")',
+        })
+        self.assertEqual(check.check(root), [])
+
+    def test_non_utf8_group_file_is_unreadable(self):
+        root = self.make_repo({
+            "docs/requirements/REQUIREMENTS.md": WITH_GROUP_FILE,
+            "docs/requirements/F2-reduction.md": b"\xff\xfe# F2",
+            "src/T.java": '@Tag("req:F1.1")',
+        })
+        self.assertEqual(self.findings(root), {("unreadable", "docs/requirements/F2-reduction.md", 0)})
+
     def test_main_exit_codes(self):
         clean = self.make_repo({"docs/requirements/REQUIREMENTS.md": SINGLE, "src/T.java": '@Tag("req:F1.1")'})
         gap = self.make_repo({"docs/requirements/REQUIREMENTS.md": SINGLE, "src/T.java": "class T {}"})
