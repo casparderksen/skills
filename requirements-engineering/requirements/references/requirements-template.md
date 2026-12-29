@@ -39,7 +39,7 @@ Contract: [`{contract file}`]({path}) (if a contract defines the interface)
 
 ## References
 
-- [{Standard}]({url}): {what it governs} (governs F1.1)
+- [{Source}]({url}): {what it governs} (governs F1.1, F2.3)
 
 ## Out of scope
 

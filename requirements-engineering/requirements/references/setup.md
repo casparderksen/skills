@@ -12,6 +12,7 @@ If a step says stop, stop and wait for the user.
 1. **Read the sources:**
    - the public interface of the code, and its tests;
    - contracts, for example OpenAPI or JSON Schema. A file generated from code is code;
+   - rule sets, for example DMN;
    - user docs and `README.md` files;
    - `GLOSSARY.md`, for the terms;
    - `VISION.md`, if it exists: its users and goals point to interface operations. Draft no

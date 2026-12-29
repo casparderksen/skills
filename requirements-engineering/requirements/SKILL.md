@@ -30,6 +30,7 @@ a requirement.
 | requirements delta | A list of requirement changes: new, reworded, or removed. |
 | assumption | A fact about the environment (other systems, users, hardware, input data) that the component relies on and does not check. Id `An`. Not a requirement. |
 | contract | A file that the team edits to define the shape of an interface: OpenAPI, AsyncAPI, JSON Schema, or `.proto`. The code is generated from it or tested against it. A file generated from code is not a contract. |
+| rule set | A file that the team edits to define the business rules of a computation: conditions, formulas, and parameters, for example a DMN decision model. The code runs it or is tested against it. A file generated from code is not a rule set. |
 
 ## Modes
 
@@ -72,19 +73,25 @@ Sections:
   - One constraint for each contract: `The <component> shall conform to [<file>](<path>).` Tag
     the tests that validate against the contract.
   - A contract of another party goes under **References**.
+- **Rule set.** Link it in the functional group whose behavior it defines, with one statement:
+  `When <trigger>, the <component> shall apply the rule set [<file>](<path>).` The rule set is
+  the only home of its rules and parameters. Never repeat them. State only what it cannot, for
+  example order, rounding, or capping. Tag the tests that verify the rule set.
 - **Functional requirements.** One group for each interface operation or use case, with a
   verb-noun title.
 - **Quality requirements.** One group for each ISO/IEC 25010:2023 characteristic, in ISO order:
   functional suitability, performance efficiency, compatibility, interaction capability,
   reliability, security, maintainability, flexibility, safety. A quality statement about one
   operation goes here and names it.
-- **Constraints.** One group for each subject, for example platform, databases, or regulation.
+- **Constraints.** One group for each subject, for example platform or databases. Business rules
+  are functional requirements, not constraints.
 - **Assumptions.** Optional. No `shall`, tag, or marker. If the component must handle the fact
   being false, write an `If … then` statement instead. Write no code for a case that an
   assumption excludes. If a change, bug report, or test contradicts an assumption: stop, quote
   it, and ask the user.
-- **References.** Optional. External standards that the component conforms to. Tests do not
-  verify them.
+- **References.** Optional. External sources of requirements: regulation, standards, or internal
+  policy. Each entry names the ids of the statements it governs. When a statement gets a new
+  id, update the ids. Tests do not verify the sources.
 - **Out of scope.** Never omit. Behavior that the component does not own, and its owner.
 
 Statements:
@@ -167,8 +174,9 @@ before you change tests or code: in the spec, or if there is no spec, to the use
 - If the project has a `VISION.md`, read it before you write a delta. If the delta adds behavior
   that a non-goal excludes, or removes behavior that a goal needs, stop. Quote the non-goal or
   goal, and ask the user. Never change `VISION.md` to fit a requirement.
-- Apply the delta to `REQUIREMENTS.md`. Commit it first, with the contract changes and no test
-  or code. Then, for each behavior, write a failing test tagged with the id, then the code.
+- Apply the delta to `REQUIREMENTS.md`. Commit it first, with the contract and rule set changes
+  and no test or code. Then, for each behavior, write a failing test tagged with the id, then
+  the code.
 
 ## Tests and tags
 

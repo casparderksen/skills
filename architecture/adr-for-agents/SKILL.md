@@ -38,10 +38,10 @@ record. An obvious choice needs no reason. The only possible path needs no ADR.
 - **Rejected alternatives whose reason is not obvious**: record them under Considered Options,
   so that nobody proposes them again in six months.
 
-A constraint from outside, for example a response time, a regulation, or a platform, is a
-requirement, not a decision. If the project has a `REQUIREMENTS.md`, propose a statement for it in
-your reply. Do not write it. Write an ADR only for a decision that the constraint causes, if the
-decision meets the three criteria. The ADR can name the constraint as its reason.
+A requirement from outside, for example a response time, a regulation, or a platform, is not a
+decision. If the project has a `REQUIREMENTS.md`, propose a statement for it in your reply. Do
+not write it. Write an ADR only for a decision that the requirement causes, if the decision meets
+the three criteria. The ADR can name the requirement as its reason.
 
 ## Output style
 

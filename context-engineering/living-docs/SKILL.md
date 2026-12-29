@@ -55,8 +55,8 @@ Each change updates the documentation that it affects, in the same branch.
 
 | Phase | Update |
 |---|---|
-| Design: spec, plan, or interview | Write the documentation delta. Write each resolved term into the glossary at once. Write each decision that meets the criteria of the `adr-for-agents` skill into an ADR at once. At the end, apply the requirements and contracts of the delta. Commit the glossary, ADRs, requirements, and contracts, with no code. |
-| Implementation: for each behavior | Write a failing test tagged with the requirement id. Then write the code. If a requirement, decision, or contract changes, update it in its own commit before the code. |
+| Design: spec, plan, or interview | Write the documentation delta. Write each resolved term into the glossary at once. Write each decision that meets the criteria of the `adr-for-agents` skill into an ADR at once. At the end, apply the requirements, contracts, and rule sets of the delta. Commit the glossary, ADRs, requirements, contracts, and rule sets, with no code. |
+| Implementation: for each behavior | Write a failing test tagged with the requirement id. Then write the code. If a requirement, decision, contract, or rule set changes, update it in its own commit before the code. |
 | End of implementation: before merge | Update the READMEs, the user docs, and `CONTRIBUTING.md`. Run the `requirements` check. |
 
 This order works with frameworks that treat a spec as a change, for example Claude plan mode,
@@ -80,7 +80,7 @@ End each spec with a `## Documentation delta` section:
 
 - Requirements: the requirements delta, in the format of the `requirements` skill, and other
   changes to `REQUIREMENTS.md` files and `REQUIREMENTS-MAP.md`, for example a purpose line.
-- Docs: the contracts, user-doc pages, and READMEs to change.
+- Docs: the contracts, rule sets, user-doc pages, and READMEs to change.
 
 Write `None` under a part that has no change. A spec never edits the documentation itself.
 
@@ -100,6 +100,7 @@ in the same change:
 | Product vision: why the product exists, users, goals, non-goals, quality goals, context | `VISION.md` | The product owner changes the direction | `product-vision` |
 | Required behavior, constraints, and assumptions | `REQUIREMENTS.md`; `REQUIREMENTS-MAP.md` lists the components | Behavior changes; a component is added or removed | `requirements` |
 | Interface shape: operations, messages, fields, types | Contract that the team edits (OpenAPI, AsyncAPI, JSON Schema, `.proto`); `REQUIREMENTS.md` links it | The interface changes | — |
+| Business rules of a computation: conditions, formulas, parameters | Rule set that the team edits (for example DMN); a functional group in `REQUIREMENTS.md` links it | The business rules change | `requirements` |
 | Domain term | `GLOSSARY.md`; `GLOSSARY-MAP.md` lists the bounded contexts | A term is added, changed, or removed | `glossary` |
 | Decision | `docs/adr/` or `<module>/docs/adr/` | A decision meets the criteria of the `adr-for-agents` skill | `adr-for-agents` |
 | Global overview: what the system does, modules, status, open issues | Root `README.md` | The overview no longer matches the system | `readme-docs` |
@@ -115,7 +116,7 @@ Content without its own document:
 |---|---|
 | Example that defines behavior | Statement or table row in `REQUIREMENTS.md` |
 | Illustrative example, sample input and output | Nowhere. Tagged tests verify the statement. |
-| Data model | Concepts and relations: `GLOSSARY.md`. Data rules: statements or the contract. Storage: the code. |
+| Data model | Concepts and relations: `GLOSSARY.md`. Data rules: statements, the contract, or the rule set. Storage: the code. |
 | Flow across components | Required behavior: system-scope requirements. How components do it: `docs/internal/`. |
 | User stories, mockups, research notes | The spec, as history. A qualifying decision: an ADR. |
 | Open questions | Issue tracker, or open issues in the root `README.md`. Never the requirements. |
