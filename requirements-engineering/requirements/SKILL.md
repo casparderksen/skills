@@ -78,10 +78,9 @@ Sections:
   - One constraint for each contract: `The <component> shall conform to [<file>](<path>).` Tag
     the tests that validate against the contract.
   - A contract of another party goes under **References**.
-- **Rule set.** The only home of its rules and parameters: never repeat them. One statement in
-  the functional group links it:
-  `When <trigger>, the <component> shall compute <result> with [<file>](<path>).` State only what
-  it cannot, for example order, rounding, or capping. Tag the tests that verify it.
+- **Rule set.** The only home of its rules and parameters. One statement in its functional group
+  links it: `When <trigger>, the <component> shall compute <result> with [<file>](<path>).` State
+  only what the rule set cannot, for example rounding or capping. Tag the tests that verify it.
 - **Functional requirements.** One group for each interface operation, or for each use case of
   an operation with several, with a verb-noun title.
 - **Quality requirements.** One group for each ISO/IEC 25010:2023 characteristic, in ISO order:
@@ -114,8 +113,9 @@ Statements:
   - Optional feature: `Where <feature is included>, the <component> shall <response>.`
   - Complex: a combination of these.
 
-  Use only `shall`, never `should` or `may`. The subject is the component name. Write error and
-  edge cases with `If … then` or `While`.
+  Use only `shall`, never `should` or `may`. The subject is the component name, or
+  `the <name> component` if the name is also a domain term. Write error and edge cases with
+  `If … then` or `While`.
 - **Terms.** If the project has a `GLOSSARY.md`, use its terms, in bold.
 - **Reason.** Optional `_(why: …)_`: one clause with the reason, or an assumption id
   (`_(why: A2)_`). It is not a trace target. A reason that needs rejected alternatives is an ADR.
@@ -130,8 +130,8 @@ Statements:
 
 ## Group files
 
-With more than 10 functional groups, each functional group, also a new one, is in a group file
-next to `REQUIREMENTS.md`. In `REQUIREMENTS.md`, a link line replaces the group:
+With more than 10 functional groups, put each functional group, also a new one, in a group file
+next to `REQUIREMENTS.md`. A link line replaces the group in `REQUIREMENTS.md`:
 `- [F2: Calculate elderly reduction](F2-elderly-reduction.md)`. All other sections stay.
 
 - File name: `<group id>-<slug>.md`. The slug is the group title in kebab-case, shortened if long.
@@ -223,8 +223,8 @@ Each finding line names its kind, file, line, and problem, for example `gap` (a 
 no tagged test and no marker) or `unknown-id` (a tag that names no statement). `verified-by`
 lines list statements verified without a test. They are not failures.
 
-Also use your judgment: each interface operation lists its functional groups, each functional
-group is listed under an operation, and each tagged test asserts what its statement says.
+Also use your judgment: the group ids in **Interface** match the functional groups, and each
+tagged test asserts what its statement says.
 
 ## Common mistakes
 
