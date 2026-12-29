@@ -114,8 +114,8 @@ Statements:
   - Complex: a combination of these.
 
   Use only `shall`, never `should` or `may`. The subject is the component name, or
-  `the <name> component` if the name is also a domain term. Write error and edge cases with
-  `If … then` or `While`.
+  `the <name> component` if the name also names a thing of the domain, with or without a
+  glossary. Write error and edge cases with `If … then` or `While`.
 - **Terms.** If the project has a `GLOSSARY.md`, use its terms, in bold.
 - **Reason.** Optional `_(why: …)_`: one clause with the reason, or an assumption id
   (`_(why: A2)_`). It is not a trace target. A reason that needs rejected alternatives is an ADR.
