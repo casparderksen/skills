@@ -67,8 +67,9 @@ its section order. Omit each empty section and group.
 
 Sections:
 
-- **Interface.** Each operation as verb-noun, with no transport. Each operation traces to
-  exactly one functional group.
+- **Interface.** Each operation as verb-noun, with no transport, and the ids of its functional
+  groups: `` `calculate assessment`: computes the tax due (F1–F11)``. Each functional group
+  belongs to at least one operation.
 - **Contract.** Link it once under **Interface**. Keep the verb-noun names. The contract is the
   only home of the shape:
   - Statements use its field names. Never repeat its types, formats, required flags, enums, or
@@ -80,8 +81,8 @@ Sections:
   the functional group links it: `When <trigger>, the <component> shall apply [<file>](<path>).`
   State only what it cannot, for example order, rounding, or capping. Tag the tests that verify
   it.
-- **Functional requirements.** One group for each interface operation or use case, with a
-  verb-noun title.
+- **Functional requirements.** One group for each interface operation, or for each use case of
+  an operation with several, with a verb-noun title.
 - **Quality requirements.** One group for each ISO/IEC 25010:2023 characteristic, in ISO order:
   functional suitability, performance efficiency, compatibility, interaction capability,
   reliability, security, maintainability, flexibility, safety. A quality statement about one
@@ -221,8 +222,8 @@ Each finding line names its kind, file, line, and problem, for example `gap` (a 
 no tagged test and no marker) or `unknown-id` (a tag that names no statement). `verified-by`
 lines list statements verified without a test. They are not failures.
 
-Also use your judgment: each interface operation has a functional group, and each tagged test
-asserts what its statement says.
+Also use your judgment: each interface operation lists its functional groups, each functional
+group is listed under an operation, and each tagged test asserts what its statement says.
 
 ## Common mistakes
 

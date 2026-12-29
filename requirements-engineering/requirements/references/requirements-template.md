@@ -11,7 +11,7 @@ Replace each `{placeholder}`.
 
 Contract: [`{contract file}`]({path}) (if a contract defines the interface)
 
-- `{verb-noun}`: {what the operation does}
+- `{verb-noun}`: {what the operation does} ({group ids})
 
 ## Functional requirements
 
