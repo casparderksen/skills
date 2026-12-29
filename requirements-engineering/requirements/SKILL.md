@@ -57,8 +57,9 @@ command, or a BCE business component.
 
 To split one component into several, do these steps in one commit: move the statements to the
 `REQUIREMENTS.md` of each new component and keep their numbers; keep the system-scope
-statements in the root file; write `REQUIREMENTS-MAP.md`; add the prefix to each `req:` tag; if
-`CLAUDE.md` links `REQUIREMENTS.md`, link `REQUIREMENTS-MAP.md` instead.
+statements in the root file, or delete it if there are none; write `REQUIREMENTS-MAP.md`; add
+the prefix to each `req:` tag; if `CLAUDE.md` links `REQUIREMENTS.md`, link `REQUIREMENTS-MAP.md`
+instead.
 
 ## `REQUIREMENTS.md`
 
@@ -78,9 +79,9 @@ Sections:
     the tests that validate against the contract.
   - A contract of another party goes under **References**.
 - **Rule set.** The only home of its rules and parameters: never repeat them. One statement in
-  the functional group links it: `When <trigger>, the <component> shall apply [<file>](<path>).`
-  State only what it cannot, for example order, rounding, or capping. Tag the tests that verify
-  it.
+  the functional group links it:
+  `When <trigger>, the <component> shall compute <result> with [<file>](<path>).` State only what
+  it cannot, for example order, rounding, or capping. Tag the tests that verify it.
 - **Functional requirements.** One group for each interface operation, or for each use case of
   an operation with several, with a verb-noun title.
 - **Quality requirements.** One group for each ISO/IEC 25010:2023 characteristic, in ISO order:
