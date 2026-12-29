@@ -27,12 +27,11 @@ a requirement.
 | bounded context | A boundary within which one set of terms applies. It holds one or more components. |
 | interface | The operations that a component offers to its consumers. |
 | requirement | One EARS statement with a stable id. Kinds: functional (`Fn.m`, what it does at its interface), quality (`Qn.m`, how well, for one ISO/IEC 25010 characteristic), and constraint (`Cn.m`, a restriction on the solution, for example a platform). Its scope is a component or the system. |
-| group | The statements of one interface operation or use case (functional), one ISO/IEC 25010 characteristic (quality), or one subject (constraint), under one heading with its id and title. |
 | group file | A file that holds one functional group of a `REQUIREMENTS.md`. |
 | requirements delta | A list of requirement changes: new, reworded, or removed. |
 | assumption | A fact about the environment (other systems, users, hardware, input data) that the component relies on and does not check. Id `An`. Not a requirement. |
 | contract | A file that the team edits to define the shape of an interface: OpenAPI, AsyncAPI, JSON Schema, or `.proto`. The code is generated from it or tested against it. A file generated from code is not a contract. |
-| rule set | A file that the team edits to define the business rules of a computation: conditions, formulas, and parameters, for example a DMN decision model. The code runs it or is tested against it. A file generated from code is not a rule set. |
+| rule set | A file that the team edits to define the business rules of a computation: conditions, formulas, and parameters, for example DMN. The code runs it or is tested against it. A file generated from code is not a rule set. |
 
 ## Modes
 
@@ -48,11 +47,9 @@ public HTTP API or a message format), the public API of a published library arti
 command, or a BCE business component.
 
 - One component: one `docs/requirements/REQUIREMENTS.md`, no map, bare ids (`F1.2`).
-- Several components: `REQUIREMENTS-MAP.md` at the repository root lists them. The
-  `REQUIREMENTS.md` of each component is in `<module>/docs/requirements/` of the module that
-  holds it. If a module holds several components, each has a subfolder:
-  `<module>/docs/requirements/<component>/`. Ids have the component name as prefix:
-  `outbox/F1.2`.
+- Several components: `REQUIREMENTS-MAP.md` at the root lists them. The `REQUIREMENTS.md` of a
+  component is in `<module>/docs/requirements/`, or in `<module>/docs/requirements/<component>/`
+  if the module holds several components. Ids have the component name as prefix: `outbox/F1.2`.
 - Requirements with system scope go in the root `docs/requirements/REQUIREMENTS.md`. A map lists
   it under the reserved name `system`, with the prefix `system`: `system/Q1.1`.
 - Create a file only when you need it: the map for the second component, and in a repository
@@ -79,10 +76,10 @@ Sections:
   - One constraint for each contract: `The <component> shall conform to [<file>](<path>).` Tag
     the tests that validate against the contract.
   - A contract of another party goes under **References**.
-- **Rule set.** Link it in the functional group whose behavior it defines, with one statement:
-  `When <trigger>, the <component> shall apply the rule set [<file>](<path>).` The rule set is
-  the only home of its rules and parameters. Never repeat them. State only what it cannot, for
-  example order, rounding, or capping. Tag the tests that verify the rule set.
+- **Rule set.** The only home of its rules and parameters: never repeat them. One statement in
+  the functional group links it: `When <trigger>, the <component> shall apply [<file>](<path>).`
+  State only what it cannot, for example order, rounding, or capping. Tag the tests that verify
+  it.
 - **Functional requirements.** One group for each interface operation or use case, with a
   verb-noun title.
 - **Quality requirements.** One group for each ISO/IEC 25010:2023 characteristic, in ISO order:
@@ -90,14 +87,14 @@ Sections:
   reliability, security, maintainability, flexibility, safety. A quality statement about one
   operation goes here and names it.
 - **Constraints.** One group for each subject, for example platform or databases. Business rules
-  are functional requirements, not constraints.
+  are functional, not constraints.
 - **Assumptions.** Optional. No `shall`, tag, or marker. If the component must handle the fact
   being false, write an `If … then` statement instead. Write no code for a case that an
   assumption excludes. If a change, bug report, or test contradicts an assumption: stop, quote
   it, and ask the user.
 - **References.** Optional. External sources of requirements: regulation, standards, or internal
-  policy. Each entry names the ids of the statements it governs. When a statement gets a new
-  id, update the ids. Tests do not verify the sources.
+  policy, each with the ids of the statements it governs. Keep the ids current. Tests do not
+  verify the sources.
 - **Out of scope.** Never omit. Behavior that the component does not own, and its owner.
 
 Statements:
@@ -131,17 +128,14 @@ Statements:
 
 ## Group files
 
-If a `REQUIREMENTS.md` has more than 10 functional groups, move each functional group to a group
-file in the same folder. Add each new functional group as a group file. The `REQUIREMENTS.md`
-keeps all other sections.
+With more than 10 functional groups, each functional group, also a new one, is in a group file
+next to `REQUIREMENTS.md`. In `REQUIREMENTS.md`, a link line replaces the group:
+`- [F2: Calculate elderly reduction](F2-elderly-reduction.md)`. All other sections stay.
 
-- File name: `<group id>-<slug>.md`, for example `F2-elderly-reduction.md`. The slug is the group
-  title in kebab-case. You can shorten a long title.
-- Content: the group heading as title, then its statements: `# F2: Calculate elderly reduction`.
-- In `REQUIREMENTS.md`, a link line replaces each group, in the same place:
-  `- [F2: Calculate elderly reduction](F2-elderly-reduction.md)`.
-- Ids and tags do not change. Move all groups in one commit.
-- If the number of functional groups goes down to 10 or fewer, keep the group files.
+- File name: `<group id>-<slug>.md`. The slug is the group title in kebab-case, shortened if long.
+- Content: the group heading as title (`# F2: Calculate elderly reduction`), then its statements.
+- Ids and tags do not change. Move all groups in one commit. If the count drops to 10 or fewer,
+  keep the group files.
 - Each rule for `REQUIREMENTS.md` applies to its group files.
 
 ## `REQUIREMENTS-MAP.md`

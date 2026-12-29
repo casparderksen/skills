@@ -43,15 +43,14 @@ one concept ends and the next begins.
 
 ## File structure
 
-A bounded context is a boundary within which one set of terms applies. Most repositories have a
-single bounded context: one `docs/glossary/GLOSSARY.md`. A repository with several bounded
-contexts has a `GLOSSARY-MAP.md` at the repository root. The map links to the `GLOSSARY.md` of
-each bounded context, in `<module>/docs/glossary/` of the module that holds it. If a module holds
-several bounded contexts, each has a subfolder: `<module>/docs/glossary/<bounded context>/`.
+A bounded context is a boundary within which one set of terms applies. Most repositories have
+one: `docs/glossary/GLOSSARY.md`. With several, `GLOSSARY-MAP.md` at the root links to the
+`GLOSSARY.md` of each, in `<module>/docs/glossary/`, or in
+`<module>/docs/glossary/<bounded context>/` if the module holds several.
 
-Terms with one meaning in all bounded contexts go in the root `docs/glossary/GLOSSARY.md`. The
-map lists it first, under the reserved name `system`. A term with different meanings goes in the
-glossary of each bounded context, never in the system glossary.
+The root `docs/glossary/GLOSSARY.md` holds the terms with one meaning in all bounded contexts. The
+map lists it first, as `system`. A term with different meanings goes in the glossary of each
+bounded context.
 
 ```
 /
@@ -65,12 +64,10 @@ glossary of each bounded context, never in the system glossary.
     └── src/
 ```
 
-- If neither file exists, create `docs/glossary/GLOSSARY.md` when the first term is resolved.
-- In a repository with a map, create the root `docs/glossary/GLOSSARY.md` for the first term
-  with system scope.
-- When you create `GLOSSARY-MAP.md`: move each term to the glossary of its bounded context, and
-  keep the terms with system scope in the root file. If `CLAUDE.md` links `GLOSSARY.md`, link
-  the map instead.
+- If neither file exists, create `docs/glossary/GLOSSARY.md` for the first resolved term.
+- With a map, create the root file for the first term with system scope.
+- When you create the map, move each term to the glossary of its bounded context. Keep the
+  system terms in the root file. If `CLAUDE.md` links `GLOSSARY.md`, link the map instead.
 - With several bounded contexts, find the bounded context of the current topic. If it is not
   clear, ask the user.
 
