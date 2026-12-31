@@ -12,9 +12,9 @@ If a step says stop, stop and wait for the product owner.
 1. **Read the sources**, if the project has any: `README.md` files, user docs, `CLAUDE.md`,
    the `REQUIREMENTS.md` files, and the `GLOSSARY.md` files for the terms. Read old specs and
    plans as history. Do not use ADRs: they hold decisions, not the vision. For `## Context`
-   only, read the code and configuration: HTTP clients and endpoints, SDK dependencies,
-   connection settings, and environment variables. List only systems outside the product: its
-   own database is not one.
+   only, read the code and configuration: HTTP clients and endpoints, SDK dependencies, and the
+   names of settings and environment variables. Use names, not values. Do not read `.env` or
+   other secret files. List only systems outside the product: its own database is not one.
    Code shows no intent: use it for no other section.
 2. **Prepare a proposal for each section**, with its source: `[source: README]`,
    `[source: requirements system/C1.1]`, `[source: config application.yml]`. A section with no
