@@ -217,5 +217,6 @@ without a review.
 
 ## AI disclosure
 
-This project uses artificial intelligence tools for research, coding, or documentation. All final content
-was reviewed by the human author before publication.
+This project uses AI tools for research, coding, or documentation. The human author reviews each
+release before publication. Snapshots between releases are reviewed by AI, and can change without
+prior notice.
