@@ -36,7 +36,7 @@ Leave out each section that the product owner did not answer. Mode `change` can 
 | `## Quality goals` | Numbered, most important first, five at most. Each names one ISO/IEC 25010:2023 characteristic, and what it means for this product. |
 | `## Context` | One line for each external system: its name, and what the product exchanges with it. |
 
-- Write 400 words at most.
+- Write 500 words at most.
 - Write in the style of the Google Developer Documentation Style Guide. Write concrete facts:
   who does what, and how much. Do not write marketing words.
 - If the project has a `GLOSSARY.md`, use its terms.
