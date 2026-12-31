@@ -3,8 +3,8 @@
 A category folder groups the skills by what they write or govern: `documentation/` for the
 documents in the repository, for agents and for people, `architecture/`, `development/`, and
 `agent-environment/`. Thus `living-docs` is in the same category as the skills that it routes
-to. A category name never names a harness, because the skills must also work in other harnesses,
-for example opencode.
+to. A category name never names a harness, because the skills must be portable to other
+harnesses, for example OpenCode.
 
 ## Considered Options
 
