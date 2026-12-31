@@ -4,7 +4,8 @@ description: >
   Rules for the README.md files and the docs/internal/ topics that people read in the
   repository. Use when you write or edit a root or module README.md, or a document in
   docs/internal/. Use when you document how a module works. Use when you decide where
-  repository documentation belongs.
+  repository documentation belongs. Use when a project or module has no README.md, and
+  the user asks to draft, extract, set up, or reverse-engineer it.
 ---
 
 # README docs
@@ -15,6 +16,12 @@ untracked files, or ADRs.
 The file name of a topic in `docs/internal/` tells what the topic holds, in kebab-case. Agents
 find a topic by its file name.
 
+## Modes
+
+- **`change`**: write or change a `README.md` or a topic. Follow this file.
+- **`setup`**: READMEs or `docs/internal/` topics are missing. Follow
+  [`references/setup.md`](references/setup.md).
+
 ## Root `README.md`
 
 The root `README.md` is the front door of the project. It gives a global overview of what the
@@ -24,7 +31,8 @@ short:
 1. What the system does, and why. If `VISION.md` exists, summarize it in one or two sentences,
    and link to it.
 2. Quickstart: the shortest path to a first result, with its commands.
-3. Modules: one line per module, linked to its `README.md`.
+3. Modules: one line per module, linked to its `README.md`. Links to the topics in
+   `docs/internal/`.
 4. Link to the user docs.
 5. Status, for example maturity or supported versions.
 6. Comparison with alternatives.

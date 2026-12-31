@@ -21,14 +21,12 @@ class Finding:
 
 FAILING_KINDS = {
     "gap", "unknown-id", "malformed-id", "prefix-mismatch", "marker-and-tag",
-    "duplicate-id", "missing-component", "duplicate-component", "missing-group-file", "unreadable",
+    "duplicate-id", "invalid-component", "duplicate-component", "missing-group-file", "unreadable",
     "empty-scan",
 }
 # "verified-by" is reported so that marked statements stay visible; it never fails.
 
-MAP_FILE = "REQUIREMENTS-MAP.md"
-# Without a map, the only component is the system: its file is in the root docs folder.
-SYSTEM_FILE = "docs/requirements/REQUIREMENTS.md"
+REQUIREMENTS_FILE = "REQUIREMENTS.md"
 # Directories whose name starts with "." are skipped too: they hold tool state, installed skills, and worktrees.
 SKIPPED_DIRS = {"target", "build", "dist", "node_modules", "coverage", "playwright-report", "test-results"}
 REQUIREMENT_SECTIONS = {"## functional requirements", "## quality requirements", "## constraints"}
@@ -39,7 +37,7 @@ TABLE_ROW = re.compile(r"^\|\s*([FQC]\d+\.\d+)\s*\|")
 # An indented, non-blank line that is not a list item or a heading continues the statement above it.
 CONTINUATION = re.compile(r"^\s+(?![-*+]\s|\d+[.)]\s|#)\S")
 MARKER = re.compile(r"_\(verified by: (?:inspection|analysis|demonstration)\)_")
-MAP_ENTRY = re.compile(r"^- \[([^\]]+)\]\(([^)]+)\)")
+COMPONENT_NAME = re.compile(r"^[a-z0-9-]+$")
 # A link to a group file replaces a functional group: "- [F2: Calculate reduction](F2-reduction.md)".
 GROUP_LINK = re.compile(r"^- \[F\d+: [^\]]*\]\(([^)]+)\)")
 TAG = re.compile(r"req:([^\s\"'`)\]]+)")
@@ -62,36 +60,50 @@ def _read_lines(path: Path, relative: str, findings: list):
         return None
 
 
+def _component_name(root: Path, path: Path):
+    """Return the component name of a requirements file, or None outside docs/requirements.
+
+    <owner>/docs/requirements/REQUIREMENTS.md: the name of <owner>; the repository root: "system".
+    <owner>/docs/requirements/<component>/REQUIREMENTS.md: the name of <component>.
+    """
+    folder = path.parent
+    if folder.name == "requirements" and folder.parent.name == "docs":
+        owner = folder.parent.parent
+        return "system" if owner == root else owner.name
+    if folder.parent.name == "requirements" and folder.parent.parent.name == "docs":
+        return folder.name
+    return None
+
+
 def _read_components(root: Path, findings: list) -> tuple:
-    """Return (mapped, {component name or None: requirements file path})."""
-    map_path = root / MAP_FILE
-    single = root / SYSTEM_FILE
-    if not map_path.is_file():
-        return False, ({None: single} if single.is_file() else {})
-    lines = _read_lines(map_path, MAP_FILE, findings)
-    if lines is None:
-        return True, {}
-    components = {}
-    for number, text in enumerate(lines, start=1):
-        entry = MAP_ENTRY.match(text)
-        if not entry:
+    """Return (prefixed, {component name or None: requirements file path}).
+
+    With one requirements file, ids have no prefix. With several, each id has the component name as prefix.
+    """
+    found = []
+    for path in _walk(root):
+        if path.name != REQUIREMENTS_FILE or not path.resolve().is_relative_to(root):
             continue
-        name, target = entry.groups()
-        path = (root / target).resolve()
-        if not path.is_relative_to(root):
-            findings.append(Finding("missing-component", MAP_FILE, number, f"{name}: {target} is outside the repository"))
-        elif not path.is_file():
-            findings.append(Finding("missing-component", MAP_FILE, number, f"{name}: {target} does not exist"))
+        name = _component_name(root, path)
+        if name is not None:
+            found.append((name, path))
+    if len(found) <= 1:
+        return False, {None: path for _, path in found}
+    components = {}
+    for name, path in found:
+        relative = path.relative_to(root).as_posix()
+        is_root_file = path.parent.parent.parent == root and path.parent.name == "requirements"
+        if not COMPONENT_NAME.match(name) or (name == "system" and not is_root_file):
+            findings.append(Finding("invalid-component", relative, 0, f"{name} is not a valid component name"))
         elif name in components:
-            findings.append(Finding("duplicate-component", MAP_FILE, number, f"{name} is already listed"))
+            first = components[name].relative_to(root).as_posix()
+            findings.append(Finding("duplicate-component", relative, 0, f"{name} is already the name of {first}"))
         else:
             components[name] = path
-    if single.is_file() and single.resolve() not in components.values():
-        findings.append(Finding("missing-component", MAP_FILE, 0, f"{SYSTEM_FILE} is not listed as [system]"))
     return True, components
 
 
-def _read_requirements(root: Path, components: dict, mapped: bool, findings: list) -> dict:
+def _read_requirements(root: Path, components: dict, prefixed: bool, findings: list) -> dict:
     """Return {(component, id): _Requirement} for every statement line in a requirement section."""
     requirements = {}
     for component, path in components.items():
@@ -112,7 +124,7 @@ def _read_requirements(root: Path, components: dict, mapped: bool, findings: lis
                 continue
             if section in REQUIREMENT_SECTIONS:
                 _add_statement(component, lines, number, relative, requirements, findings)
-        if mapped and len(requirements) == before:
+        if prefixed and len(requirements) == before:
             findings.append(Finding("empty-scan", relative, 0, f"no requirements found in {component}"))
     return requirements
 
@@ -150,12 +162,15 @@ def _add_statement(component, lines: list, number: int, relative: str, requireme
     requirements[key] = _Requirement(relative, number, bool(MARKER.search("\n".join(statement_lines))))
 
 
-def _source_files(root: Path):
+def _walk(root: Path):
     for directory, subdirectories, files in os.walk(root):
         subdirectories[:] = sorted(d for d in subdirectories if d not in SKIPPED_DIRS and not d.startswith("."))
         for name in sorted(files):
-            if not name.endswith(".md"):
-                yield Path(directory) / name
+            yield Path(directory) / name
+
+
+def _source_files(root: Path):
+    return (path for path in _walk(root) if not path.name.endswith(".md"))
 
 
 def _label(key: tuple) -> str:
@@ -182,8 +197,8 @@ def _scan(root: Path):
 def _check(root: Path) -> tuple:
     root = root.resolve()
     findings = []
-    mapped, components = _read_components(root, findings)
-    requirements = _read_requirements(root, components, mapped, findings)
+    prefixed, components = _read_components(root, findings)
+    requirements = _read_requirements(root, components, prefixed, findings)
     scanned, tags = _scan(root)
     if not requirements:
         findings.append(Finding("empty-scan", ".", 0, "no requirements found"))
@@ -197,11 +212,11 @@ def _check(root: Path) -> tuple:
             findings.append(Finding("malformed-id", path, number, f"req:{token} is not a requirement id"))
             continue
         component, identifier = valid.groups()
-        if mapped and component is None:
+        if prefixed and component is None:
             findings.append(Finding("prefix-mismatch", path, number, f"req:{token} needs a component prefix"))
             continue
-        if not mapped and component is not None:
-            findings.append(Finding("prefix-mismatch", path, number, f"req:{token} has a prefix but there is no {MAP_FILE}"))
+        if not prefixed and component is not None:
+            findings.append(Finding("prefix-mismatch", path, number, f"req:{token} has a prefix but there is only one {REQUIREMENTS_FILE}"))
             continue
         key = (component, identifier)
         if key not in requirements:

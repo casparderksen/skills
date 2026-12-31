@@ -3,7 +3,8 @@ name: contributing-docs
 description: >
   Rules for CONTRIBUTING.md: prerequisites, contribution workflow, release procedure, and project
   criteria. Use when you write or edit CONTRIBUTING.md. Use when you document build commands, a
-  release procedure, or a contribution workflow.
+  release procedure, or a contribution workflow. Use when a project has no CONTRIBUTING.md, and
+  the user asks to draft, extract, set up, or reverse-engineer it.
 ---
 
 # Contributing docs
@@ -13,6 +14,13 @@ or untracked files.
 
 `CONTRIBUTING.md` gives the rules and procedures for contributing: prerequisites, contribution
 workflow, release procedure, and project criteria. Its audience is people who contribute.
+
+## Modes
+
+- **`change`**: write or change `CONTRIBUTING.md`. Follow this file.
+- **`setup`**: no `CONTRIBUTING.md` yet. Follow [`references/setup.md`](references/setup.md).
+
+## Rules
 
 - A procedure is a list of numbered steps. Each step holds the commands that it runs, also when
   `CLAUDE.md` has them. If you cannot confirm a command from the build files, CI files,

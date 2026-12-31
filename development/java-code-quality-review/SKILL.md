@@ -25,7 +25,7 @@ Do these steps in this order:
    - The frameworks in use, for example Quarkus or Spring.
    - The dependencies that show the design intent.
 3. **Read `CLAUDE.md`, and find and read the ADRs**, if they exist.
-4. **Read the glossary** (`GLOSSARY.md` or `GLOSSARY-MAP.md`), if it exists.
+4. **Read the glossary** (the `GLOSSARY.md` files), if it exists.
 5. **Examine the codebase**: all files in the current directory and below: Java source files
    (`.java`), configuration (YAML, properties), and tests (unit, integration).
 

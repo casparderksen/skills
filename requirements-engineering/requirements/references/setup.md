@@ -14,15 +14,14 @@ If a step says stop, stop and wait for the user.
    - contracts, for example OpenAPI or JSON Schema. A file generated from code is code;
    - rule sets, for example DMN;
    - user docs and `README.md` files;
-   - `GLOSSARY-MAP.md` and the `GLOSSARY.md` files, for the terms;
+   - the `GLOSSARY.md` files, for the terms;
    - `VISION.md`, if it exists: its users and goals point to interface operations. Draft no
      statement for behavior that a non-goal excludes;
    - old specs and plans, as history. Check each claim against the code.
 
    Do not use ADRs: they hold decisions, not behavior.
-2. **Propose the components and the map.** List each component with its interface operations.
-   With several components, show the proposed `REQUIREMENTS-MAP.md`. **Stop. Write no statement
-   until the user confirms the components and the map.**
+2. **Propose the components.** List each component with its name, folder, and interface
+   operations. **Stop. Write no statement until the user confirms the components.**
 3. **Draft one component at a time.** After each EARS statement, show its sources:
    `[source: test test_resets_after_window]`, `[source: README]`, `[source: code Outbox.send]`,
    `[source: spec 2024-03-relay.md]`.

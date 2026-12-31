@@ -2,9 +2,9 @@
 name: glossary
 description: >
   Finds and defines the terms of the domain in GLOSSARY.md, and flags terms to avoid. Use only
-  when the project has a GLOSSARY.md or GLOSSARY-MAP.md, when the CLAUDE.md of the project says
-  to follow living-docs, or when the user asks for a glossary. In such a project, use when you
-  discuss or name domain terms. Use when you write or edit GLOSSARY.md or GLOSSARY-MAP.md. Use
+  when the project has a GLOSSARY.md, when the CLAUDE.md of the project says to follow
+  living-docs, or when the user asks for a glossary. In such a project, use when you discuss or
+  name domain terms. Use when you write or edit a GLOSSARY.md. Use
   when the user uses a vague term, a term with several meanings, or an avoided term. Use when
   you name things in code, docs, or requirements.
   Use when a project has no GLOSSARY.md, and the user asks to draft, extract, set up, or bootstrap
@@ -44,17 +44,15 @@ one concept ends and the next begins.
 ## File structure
 
 A bounded context is a boundary within which one set of terms applies. Most repositories have
-one: `docs/glossary/GLOSSARY.md`. With several, `GLOSSARY-MAP.md` at the root links to the
-`GLOSSARY.md` of each, in `<module>/docs/glossary/`, or in
-`<module>/docs/glossary/<bounded context>/` if the module holds several.
+one: `docs/glossary/GLOSSARY.md`. With several, each has a `GLOSSARY.md` in
+`<module>/docs/glossary/`, or in `<module>/docs/glossary/<bounded context>/` if the module holds
+several. The name of that folder is the name of the bounded context.
 
-The root `docs/glossary/GLOSSARY.md` holds the terms with one meaning in all bounded contexts. The
-map lists it first, as `system`. A term with different meanings goes in the glossary of each
-bounded context.
+The root `docs/glossary/GLOSSARY.md` holds the terms with one meaning in all bounded contexts. A
+term with different meanings goes in the glossary of each bounded context.
 
 ```
 /
-├── GLOSSARY-MAP.md
 ├── docs/glossary/GLOSSARY.md        # system
 ├── ordering/
 │   ├── docs/glossary/GLOSSARY.md
@@ -64,16 +62,15 @@ bounded context.
     └── src/
 ```
 
-- If neither file exists, create `docs/glossary/GLOSSARY.md` for the first resolved term.
-- With a map, create the root file for the first term with system scope.
-- When you create the map, move each term to the glossary of its bounded context. Keep the
-  system terms in the root file. If `CLAUDE.md` links `GLOSSARY.md`, link the map instead.
-- With several bounded contexts, find the bounded context of the current topic. If it is not
+- If no glossary exists, create `docs/glossary/GLOSSARY.md` for the first resolved term.
+- With several bounded contexts, create the root file for the first term with system scope.
+- When you add the second bounded context, move each term to the glossary of its bounded
+  context. Keep the system terms in the root file.
+- To find the glossaries, list the `GLOSSARY.md` files in `docs/glossary/` folders. The bounded
+  context of the current topic is the glossary of the module that you work in. If it is not
   clear, ask the user.
 
-Start a `GLOSSARY.md` from [`references/glossary-template.md`](references/glossary-template.md),
-and a `GLOSSARY-MAP.md` from
-[`references/glossary-map-template.md`](references/glossary-map-template.md).
+Start a `GLOSSARY.md` from [`references/glossary-template.md`](references/glossary-template.md).
 
 ## Entry rules
 

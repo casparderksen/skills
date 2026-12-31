@@ -16,9 +16,8 @@ Do the steps in this order. If a step tells you to stop, stop and wait for the u
    - `REQUIREMENTS.md` files, if they exist.
    - The names in the public interface of the code: modules, packages, types, and operations.
    - Old specs and plans. Read them as history. Check each term against the code and the docs.
-2. **Propose the bounded contexts and the map.** List each bounded context with its module. If
-   there are several bounded contexts, show the `GLOSSARY-MAP.md` that you propose. **Stop.
-   Write no term until the user confirms the bounded contexts and the map.**
+2. **Propose the bounded contexts.** List each bounded context with its name and folder. **Stop.
+   Write no term until the user confirms the bounded contexts.**
 3. **Draft one bounded context at a time.** Write the entries. After each entry, show its
    sources in the draft: `[source: README]`, `[source: code Order]`,
    `[source: requirements F1.2]`.
@@ -29,9 +28,7 @@ Do the steps in this order. If a step tells you to stop, stop and wait for the u
    - Propose the terms with one meaning in all bounded contexts for the system glossary.
    - **Stop. Wait for the user to confirm the entries of the bounded context.**
 4. **Write each `GLOSSARY.md`** where **File structure** in `SKILL.md` says, with the confirmed
-   entries. Start from [`glossary-template.md`](glossary-template.md). Remove the source notes. If
-   there are several bounded contexts, write `GLOSSARY-MAP.md` from
-   [`glossary-map-template.md`](glossary-map-template.md).
+   entries. Start from [`glossary-template.md`](glossary-template.md). Remove the source notes.
 
 ## Limits
 

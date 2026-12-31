@@ -5,7 +5,8 @@ description: >
   when you write, review, audit, or compress ADRs that AI agents load as context. Use when
   the user says "write an ADR for the agents", "add this to docs/adr for context loading", or
   "review/audit/tighten the ADRs". Use when another skill, for example living-docs, must record a
-  decision. Do NOT use when the user wants a human-readable ADR. Use
+  decision. Use when a project has no ADRs, and the user asks to draft, extract, set up, or
+  reverse-engineer them. Do NOT use when the user wants a human-readable ADR. Use
   adr-for-humans for that.
 ---
 
@@ -13,6 +14,11 @@ description: >
 
 Agents read the ADRs that agents write. Keep each ADR short: one paragraph with the context, the
 decision, and why. More text fills the context window of each agent that loads the ADR.
+
+## Modes
+
+- **`change`**: write, change, or audit ADRs. Follow this file.
+- **`setup`**: no ADRs yet. Follow [`references/setup.md`](references/setup.md).
 
 ## When to write an ADR
 

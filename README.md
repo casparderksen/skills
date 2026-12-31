@@ -23,7 +23,7 @@ npx install skills@latest add casparderksen/skills --skill <skill> ...
 
 ### Context engineering
 
-- [living-docs](context-engineering/living-docs/SKILL.md) — Keeps documentation, requirements, glossary, and ADRs up to date as trustworthy context, found by progressive disclosure. Provides guidelines to give each fact a single home. Ends every spec with a documentation delta. The first rule in a project's `CLAUDE.md` is "Follow the `living-docs` skill." A `setup` mode writes a first `CLAUDE.md`, or refactors an existing one into a lean file of rules, commands and links. The skills that `living-docs` routes to also work standalone.
+- [living-docs](context-engineering/living-docs/SKILL.md) — Keeps documentation, requirements, glossary, and ADRs up to date as trustworthy context, found by progressive disclosure. Provides guidelines to give each fact a single home. Ends every spec with a documentation delta. The first rule in a project's `CLAUDE.md` is "Follow the `living-docs` skill." A `setup` mode reverse-engineers the docs of an existing project with the user, in order from vision to `CLAUDE.md`, and moves old docs to their homes. A `setup-claude-md` mode writes or slims down `CLAUDE.md` alone. The skills that `living-docs` routes to also work standalone.
 
 ### Requirements engineering
 
@@ -33,7 +33,7 @@ npx install skills@latest add casparderksen/skills --skill <skill> ...
 
 ### Architecture
 
-- [adr-for-agents](architecture/adr-for-agents/SKILL.md) — Writes minimal, outcome-focused ADRs intended to be loaded as agent context. Based on Matt Pocock's [`domain-modeling`](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling) skill.
+- [adr-for-agents](architecture/adr-for-agents/SKILL.md) — Writes minimal, outcome-focused ADRs intended to be loaded as agent context. A `setup` mode drafts the first ADRs from code, docs and git history, and asks for each reason. Based on Matt Pocock's [`domain-modeling`](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling) skill.
 - [adr-for-humans](architecture/adr-for-humans/SKILL.md) — Formulates the outcome of a conversation into a structured, human-readable architecture decision record (ADR) using a standardized template.
 - [software-design](architecture/software-design/SKILL.md) — Language-agnostic design quality rules for writing and reviewing code: cohesion and coupling, deep modules, SOLID, package principles, readability, testability, and security basics. Each rule names its source principle.
 - [hex-architecture](architecture/hex-architecture/SKILL.md) — Rules for hexagonal (ports and adapters) architecture, clean architecture, and DDD: layers, ports, adapters, bounded contexts, aggregates, and domain events.
@@ -41,9 +41,9 @@ npx install skills@latest add casparderksen/skills --skill <skill> ...
 
 ### Documentation
 
-- [readme-docs](documentation/readme-docs/SKILL.md) — Rules for documents read in the repository: root and module `README.md`, and `docs/internal/`.
-- [contributing-docs](documentation/contributing-docs/SKILL.md) — Rules for `CONTRIBUTING.md`: prerequisites, contribution workflow, release procedure, and project criteria.
-- [user-docs](documentation/user-docs/SKILL.md) — Rules for published user documentation in `docs/user/`: one Diátaxis type per page, self-contained pages, snippets from real code, MkDocs by default.
+- [readme-docs](documentation/readme-docs/SKILL.md) — Rules for documents read in the repository: root and module `README.md`, and `docs/internal/`. A `setup` mode drafts missing READMEs and topics from the code.
+- [contributing-docs](documentation/contributing-docs/SKILL.md) — Rules for `CONTRIBUTING.md`: prerequisites, contribution workflow, release procedure, and project criteria. A `setup` mode drafts it from build and CI files.
+- [user-docs](documentation/user-docs/SKILL.md) — Rules for published user documentation in `docs/user/`: one Diátaxis type per page, self-contained pages, snippets from real code, MkDocs by default. A `setup` mode drafts them from requirements, code and tests.
 - [code-of-conduct](documentation/code-of-conduct/SKILL.md) — Sets up `CODE_OF_CONDUCT.md` from a bundled copy of the [Contributor Covenant 3.0](https://www.contributor-covenant.org/version/3/0/) (CC BY-SA 4.0), copied word for word, with a private reporting contact. Reviews an existing code of conduct for placeholders, the contact, the version, changed text, and the link from `CONTRIBUTING.md`.
 
 ### Development
@@ -95,13 +95,18 @@ without a review.
   - A spec disagrees with the requirements, the glossary, an ADR, or a README.
   - You add a standing rule or command for agents, or the `CLAUDE.md` is long.
 
-  It has two modes:
+  It has three modes:
   - `change`: The default mode. The agent keeps the docs up to date with each change.
-  - `setup`: The agent sets up living docs in a project. If no `CLAUDE.md` exists, it drafts
-    one from the repository, then interviews you about what the repository does not show. If a
-    `CLAUDE.md` exists, it moves each fact to its home and rewrites the file. It shows you the
-    draft before it writes. This mode never starts automatically. Ask the agent to set up
-    living docs. The agent copies the instructions that you add to
+  - `setup`: The agent reverse-engineers the docs of an existing project. It sorts old docs,
+    such as an `ARCHITECTURE.md`, by home. Then it goes through vision, glossary, requirements,
+    ADRs, user docs, READMEs, `CONTRIBUTING.md`, and `CLAUDE.md`. For each missing document, it
+    asks you to start or skip, then runs the `setup` mode of that document's skill. It skips
+    documents that exist. You can stop and continue later. At the end, it proposes to delete
+    old docs whose content has a home. Ask the agent to set up or reverse-engineer living
+    docs.
+  - `setup-claude-md`: The agent drafts a `CLAUDE.md` from the repository and asks you about
+    what it does not show, or moves each fact of an existing one to its home and rewrites it.
+    It shows the draft before it writes. The agent copies the instructions that you add to
     [`assets/CLAUDE.template.md`](context-engineering/living-docs/assets/CLAUDE.template.md) into
     each root `CLAUDE.md`.
 
@@ -115,10 +120,11 @@ without a review.
     non-goal limits how the product is built or run, the agent proposes a system constraint for
     `REQUIREMENTS.md`.
   - `setup`: The project has no `VISION.md`. The agent drafts the first vision in a guided
-    interview, with proposals from the existing docs. This mode never starts automatically. Ask
+    interview, with proposals from the existing docs, and external systems from the code.
+    This mode never starts automatically. Ask
     the agent to set up a product vision.
-- `requirements`: Triggers automatically only in a project with a `REQUIREMENTS.md` or
-  `REQUIREMENTS-MAP.md`, or whose `CLAUDE.md` says to follow `living-docs`. There, it triggers
+- `requirements`: Triggers automatically only in a project with a `REQUIREMENTS.md`, or whose
+  `CLAUDE.md` says to follow `living-docs`. There, it triggers
   when you add, change, or remove behavior, edit a requirements file, tag tests with requirement
   ids, or check traceability. It has two modes:
   - `change`: The default mode. The agent updates the requirements and the test tags for a change
@@ -133,8 +139,8 @@ without a review.
   defaults to the current directory. The exit code is non-zero when the check has a failing
   finding, for example a requirement without a test. To run the check in CI, see
   [CI integration](docs/internal/ci-integration.md).
-- `glossary`: Triggers automatically only in a project with a `GLOSSARY.md` or
-  `GLOSSARY-MAP.md`, or whose `CLAUDE.md` says to follow `living-docs`. There, it triggers
+- `glossary`: Triggers automatically only in a project with a `GLOSSARY.md`, or whose
+  `CLAUDE.md` says to follow `living-docs`. There, it triggers
   when you discuss or name domain terms, edit a glossary file, or use a vague term or a term to
   avoid. It has two modes:
   - `change`: The default mode. The agent adds, changes, or removes terms.
@@ -147,7 +153,9 @@ without a review.
 
 - `adr-for-agents`: Triggers automatically when you write, review, audit, or compress ADRs that
   agents load as context, or when another skill records a decision. To audit, ask the agent to
-  review the ADRs. It reports the problems before it rewrites a file.
+  review the ADRs. It reports the problems before it rewrites a file. Its `setup` mode finds
+  decisions in the code, docs, and git history, and asks you for each reason. It stops for
+  your confirmation of the list, and of each ADR.
 - `adr-for-humans`: Never triggers automatically. Invoke it to write up the outcome of an
   architecture, design, or technology discussion as an ADR.
 - `software-design`: Triggers automatically when you design, write, refactor, or review code in
@@ -161,11 +169,17 @@ without a review.
 ### Documentation
 
 - `readme-docs`: Triggers automatically when you write or edit a `README.md` or a document in
-  `docs/internal/`.
+  `docs/internal/`. Its `setup` mode drafts missing READMEs from the code of each module, and
+  proposes `docs/internal/` topics. It stops for your confirmation of the plan, and of each
+  document.
 - `contributing-docs`: Triggers automatically when you write or edit `CONTRIBUTING.md`, or
-  document build commands, a release procedure, or a contribution workflow.
+  document build commands, a release procedure, or a contribution workflow. Its `setup` mode
+  drafts the file from build and CI files, and asks you about the workflow and each command
+  that it cannot confirm.
 - `user-docs`: Triggers automatically when you write or edit published user docs in
-  `docs/user/`, or work with MkDocs.
+  `docs/user/`, or work with MkDocs. Its `setup` mode drafts the first user docs from
+  requirements, code, and tests. It stops for your confirmation of the outline, and of each
+  page.
 - `code-of-conduct`: Triggers automatically when you add, set up, upgrade, or review a code of
   conduct, edit `CODE_OF_CONDUCT.md`, or prepare a repository for open source contributors. It
   has two modes:

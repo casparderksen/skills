@@ -1,16 +1,15 @@
 ---
 name: requirements
 description: >
-  Writes EARS requirements with stable ids in REQUIREMENTS.md, and traces them to tagged tests.
-  Use only when the project has a REQUIREMENTS.md or REQUIREMENTS-MAP.md, when the CLAUDE.md of
-  the project says to follow living-docs, or when the user asks for requirements. In such a
-  project, use when you add, change, or remove behavior of a system. Use when you write or edit
-  a REQUIREMENTS.md, its group files, or REQUIREMENTS-MAP.md. Use when you turn a spec, plan, or
-  user request into requirement changes. Use when you tag tests with requirement ids (req:F1.2,
-  req:outbox/F1.2), check traceability between requirements and tests, or add req: test tags to
-  an existing codebase. Use when a project has no REQUIREMENTS.md, and the user asks to draft,
-  extract, reverse-engineer, set up, or bootstrap requirements from existing code, tests, docs,
-  or old specs.
+  Writes EARS requirements with stable ids in REQUIREMENTS.md, and traces them to tagged tests. Use
+  only when the project has a REQUIREMENTS.md, when the CLAUDE.md of the project says to follow
+  living-docs, or when the user asks for requirements. In such a project, use when you add, change,
+  or remove behavior of a system. Use when you write or edit a REQUIREMENTS.md or its group files.
+  Use when you turn a spec, plan, or user request into requirement changes. Use when you tag tests
+  with requirement ids (req:F1.2, req:outbox/F1.2), check traceability between requirements and
+  tests, or add req: test tags to an existing codebase. Use when a project has no REQUIREMENTS.md,
+  and the user asks to draft, extract, reverse-engineer, set up, or bootstrap requirements from
+  existing code, tests, docs, or old specs.
 ---
 
 # Requirements
@@ -27,11 +26,9 @@ a requirement.
 | bounded context | A boundary within which one set of terms applies. It holds one or more components. |
 | interface | The operations that a component offers to its consumers. |
 | requirement | One EARS statement with a stable id. Kinds: functional (`Fn.m`, what it does at its interface), quality (`Qn.m`, how well, for one ISO/IEC 25010 characteristic), and constraint (`Cn.m`, a restriction on the solution, for example a platform). Its scope is a component or the system. |
-| group file | A file that holds one functional group of a `REQUIREMENTS.md`. |
-| requirements delta | A list of requirement changes: new, reworded, or removed. |
 | assumption | A fact about the environment (other systems, users, hardware, input data) that the component relies on and does not check. Id `An`. Not a requirement. |
-| contract | A file that the team edits to define the shape of an interface: OpenAPI, AsyncAPI, JSON Schema, or `.proto`. The code is generated from it or tested against it. A file generated from code is not a contract. |
-| rule set | A file that the team edits to define the business rules of a computation: conditions, formulas, and parameters, for example DMN. The code runs it or is tested against it. A file generated from code is not a rule set. |
+| contract | A file that the team edits to define the shape of an interface, for example OpenAPI, AsyncAPI, JSON Schema, or `.proto`. Not a file generated from code. |
+| rule set | A file that the team edits to define the business rules of a computation, for example DMN. Not a file generated from code. |
 
 ## Modes
 
@@ -46,20 +43,16 @@ inbound ports are its interface; an adapter only if its protocol is a contract, 
 public HTTP API or a message format), the public API of a published library artifact, a CLI
 command, or a BCE business component.
 
-- One component: one `docs/requirements/REQUIREMENTS.md`, no map, bare ids (`F1.2`).
-- Several components: `REQUIREMENTS-MAP.md` at the root lists them. The `REQUIREMENTS.md` of a
-  component is in `<module>/docs/requirements/`, or in `<module>/docs/requirements/<component>/`
-  if the module holds several components. Ids have the component name as prefix: `outbox/F1.2`.
-- Requirements with system scope go in the root `docs/requirements/REQUIREMENTS.md`. A map lists
-  it under the reserved name `system`, with the prefix `system`: `system/Q1.1`.
-- Create a file only when you need it: the map for the second component, and in a repository
-  with a map, the root file for the first requirement with system scope.
+- One component: one `docs/requirements/REQUIREMENTS.md`, bare ids (`F1.2`).
+- Several components: the `REQUIREMENTS.md` of a component is in `<module>/docs/requirements/`,
+  or in `<module>/docs/requirements/<component>/` if the module holds several components. The
+  name of that folder is the component name: lowercase letters, digits, and `-`, unique in the
+  repository. Ids have the component name as prefix: `outbox/F1.2`.
+- Requirements with system scope go in the root `docs/requirements/REQUIREMENTS.md`, with the
+  reserved name and prefix `system`: `system/Q1.1`. Create it for the first such requirement.
+- To find all components, list the `REQUIREMENTS.md` files in `docs/requirements/` folders.
 
-To split one component into several, do these steps in one commit: move the statements to the
-`REQUIREMENTS.md` of each new component and keep their numbers; keep the system-scope
-statements in the root file, or delete it if there are none; write `REQUIREMENTS-MAP.md`; add
-the prefix to each `req:` tag; if `CLAUDE.md` links `REQUIREMENTS.md`, link `REQUIREMENTS-MAP.md`
-instead.
+To split one component into several, follow [`references/split.md`](references/split.md).
 
 ## `REQUIREMENTS.md`
 
@@ -71,16 +64,8 @@ Sections:
 - **Interface.** Each operation as verb-noun, with no transport, and the ids of its functional
   groups: `` `calculate assessment`: computes the tax due (F1–F11)``. Each functional group
   belongs to at least one operation.
-- **Contract.** Link it once under **Interface**. Keep the verb-noun names. The contract is the
-  only home of the shape:
-  - Statements use its field names. Never repeat its types, formats, required flags, enums, or
-    status codes. State only what it cannot: conditions, order, side effects, states, timing.
-  - One constraint for each contract: `The <component> shall conform to [<file>](<path>).` Tag
-    the tests that validate against the contract.
-  - A contract of another party goes under **References**.
-- **Rule set.** The only home of its rules and parameters. One statement in its functional group
-  links it: `When <trigger>, the <component> shall compute <result> with [<file>](<path>).` State
-  only what the rule set cannot, for example rounding or capping. Tag the tests that verify it.
+- **Contract and rule set.** If the component has one, follow
+  [`references/contracts.md`](references/contracts.md).
 - **Functional requirements.** One group for each interface operation, or for each use case of
   an operation with several, with a verb-noun title.
 - **Quality requirements.** One group for each ISO/IEC 25010:2023 characteristic, in ISO order:
@@ -119,10 +104,9 @@ Statements:
 - **Terms.** If the project has a `GLOSSARY.md`, use its terms, in bold.
 - **Reason.** Optional `_(why: …)_`: one clause with the reason, or an assumption id
   (`_(why: A2)_`). It is not a trace target. A reason that needs rejected alternatives is an ADR.
-- **Verification marker.** A test is the default verification. If no automated test can verify
-  a statement, end it with `_(verified by: inspection)_`, `_(verified by: analysis)_`, or
-  `_(verified by: demonstration)_`. It then needs no tag. A statement that a test can verify
-  never has a marker.
+- **Verification marker.** If no automated test can verify a statement, end it with
+  `_(verified by: inspection)_`, `_(verified by: analysis)_`, or `_(verified by: demonstration)_`.
+  It then needs no tag. Never mark a statement that a test can verify.
 - **Excluded content.** No entities (the glossary owns them), decisions (ADRs own them),
   examples, data models, or diagrams. An example that defines behavior is a statement or table
   row.
@@ -130,23 +114,8 @@ Statements:
 
 ## Group files
 
-With more than 10 functional groups, put each functional group, also a new one, in a group file
-next to `REQUIREMENTS.md`. A link line replaces the group in `REQUIREMENTS.md`:
-`- [F2: Calculate elderly reduction](F2-elderly-reduction.md)`. All other sections stay.
-
-- File name: `<group id>-<slug>.md`. The slug is the group title in kebab-case, shortened if long.
-- Content: the group heading as title (`# F2: Calculate elderly reduction`), then its statements.
-- Ids and tags do not change. Move all groups in one commit. If the count drops to 10 or fewer,
-  keep the group files.
-- Each rule for `REQUIREMENTS.md` applies to its group files.
-
-## `REQUIREMENTS-MAP.md`
-
-Start from [`references/requirements-map-template.md`](references/requirements-map-template.md).
-The link text is the component name and id prefix: lowercase letters, digits, and `-`. `system`
-is reserved and comes first. Write a purpose of one line for each component. No requirements and
-no relationships in the map. With several bounded contexts, use one `## <Bounded context>`
-heading for each, instead of `## Components`.
+With more than 10 functional groups, or if group files exist, follow
+[`references/group-files.md`](references/group-files.md).
 
 ## Ids and change
 
@@ -206,7 +175,7 @@ before you change tests or code: in the spec, or if there is no spec, to the use
   [Java (JUnit 5)](references/test-tags-java.md), [Python (pytest)](references/test-tags-python.md),
   [TypeScript (Playwright)](references/test-tags-typescript.md).
 - A commit that implements a requirement names its id: `feat(outbox/F1.3): reject empty message
-  key`, or with no map `feat(F1.3): …`.
+  key`, or with one component `feat(F1.3): …`.
 
 ## Check
 
@@ -216,14 +185,10 @@ python3 <directory of this skill>/scripts/check-requirements.py
 
 Run it from the repository root once, when the change is complete: before its last commit or
 its pull request. Gaps are expected during the implementation. Exit code 0 means no failing
-finding. The scan reads all files except Markdown, and skips hidden and build output
-directories.
+finding. `verified-by` lines are not failures. The scan skips Markdown, hidden directories, and
+build output.
 
-Each finding line names its kind, file, line, and problem, for example `gap` (a statement with
-no tagged test and no marker) or `unknown-id` (a tag that names no statement). `verified-by`
-lines list statements verified without a test. They are not failures.
-
-Also use your judgment: the group ids in **Interface** match the functional groups, and each
+Also check by judgment: the group ids in **Interface** match the functional groups, and each
 tagged test asserts what its statement says.
 
 ## Common mistakes
@@ -231,9 +196,3 @@ tagged test asserts what its statement says.
 | Mistake | Fix |
 |---|---|
 | Widen a statement and keep its id | The meaning changed. Remove it and add a new id. |
-| Test, code, and requirement in one commit | Commit the requirements change first. |
-| Code before the tagged test | Write the failing tagged test first. |
-| Marker on a statement that a test can verify | Remove the marker. Write the test. |
-| Tag on a test of an internal class | Remove the tag. |
-| Statement repeats the shape of the contract | Name the field only. |
-| Code for a case that an assumption excludes | Remove it, or replace the assumption with an `If … then` statement. |

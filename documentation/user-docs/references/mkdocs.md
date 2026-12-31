@@ -22,4 +22,4 @@ Build in strict mode. In strict mode, each warning fails the build:
 mkdocs build --strict -f docs/mkdocs.yml
 ```
 
-Add the docs build command to `CLAUDE.md` `## Commands`.
+If `CLAUDE.md` exists, add this command to its `## Commands`.

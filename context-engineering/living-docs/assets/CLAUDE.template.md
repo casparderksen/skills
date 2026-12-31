@@ -18,7 +18,7 @@
 - Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - Overview: [`README.md`](README.md)
 - Vision: [`VISION.md`](VISION.md)
-- Terms: [`GLOSSARY-MAP.md`](GLOSSARY-MAP.md) or [`docs/glossary/GLOSSARY.md`](docs/glossary/GLOSSARY.md)
-- Requirements: [`REQUIREMENTS-MAP.md`](REQUIREMENTS-MAP.md) or [`docs/requirements/REQUIREMENTS.md`](docs/requirements/REQUIREMENTS.md)
+- Terms: [`docs/glossary/GLOSSARY.md`](docs/glossary/GLOSSARY.md), and `docs/glossary/` of each module
+- Requirements: [`docs/requirements/REQUIREMENTS.md`](docs/requirements/REQUIREMENTS.md), and `docs/requirements/` of each module
 - Decisions: [`docs/adr/`](docs/adr/)
 - Large or specialist topics: [`docs/internal/`](docs/internal/)

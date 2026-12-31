@@ -4,13 +4,19 @@ description: >
   Rules for the published user documentation in docs/user/. Use when you write or edit published
   user documentation: a docs site, a tutorial, a how-to guide, a reference page, or a concepts
   page. Use when you document configuration, a feature, or a known limitation for users. Use
-  when you work in docs/user/ or with MkDocs.
+  when you work in docs/user/ or with MkDocs. Use when a project has no user docs, and the user
+  asks to draft, extract, set up, or reverse-engineer them.
 ---
 
 # User docs
 
 Write in the style of the Google Developer Documentation Style Guide. Never cite specs, plans,
 or untracked files.
+
+## Modes
+
+- **`change`**: write or change user docs. Follow this file.
+- **`setup`**: no `docs/user/` yet. Follow [`references/setup.md`](references/setup.md).
 
 ## Location
 

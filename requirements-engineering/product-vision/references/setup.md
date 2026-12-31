@@ -10,12 +10,16 @@ Thus each proposal names its source, and the product owner confirms each section
 If a step says stop, stop and wait for the product owner.
 
 1. **Read the sources**, if the project has any: `README.md` files, user docs, `CLAUDE.md`,
-   `REQUIREMENTS-MAP.md` and `docs/requirements/REQUIREMENTS.md`, and `GLOSSARY-MAP.md` and
-   `docs/glossary/GLOSSARY.md` for the terms. Read old specs and plans as history. Do not use
-   ADRs: they hold decisions, not the vision.
+   the `REQUIREMENTS.md` files, and the `GLOSSARY.md` files for the terms. Read old specs and
+   plans as history. Do not use ADRs: they hold decisions, not the vision. For `## Context`
+   only, read the code and configuration: HTTP clients and endpoints, SDK dependencies,
+   connection settings, and environment variables. List only systems outside the product: its
+   own database is not one.
+   Code shows no intent: use it for no other section.
 2. **Prepare a proposal for each section**, with its source: `[source: README]`,
-   `[source: requirements system/C1.1]`. A section with no source has no proposal. Docs list
-   features. Propose the outcome for the users, not the feature.
+   `[source: requirements system/C1.1]`, `[source: config application.yml]`. A section with no
+   source has no proposal. Docs list features. Propose the outcome for the users, not the
+   feature.
 3. **Interview one section at a time**, in the order of `SKILL.md`. Give the proposal, or ask an
    open question if there is none. **Stop after each question.** If sources disagree, show both
    and ask. If the product owner has no answer, leave out the section.
