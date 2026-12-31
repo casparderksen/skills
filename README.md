@@ -208,6 +208,10 @@ without a review.
   container images, before the agent gives you a command to run, and before the agent renames or
   deletes a git branch. The skill needs these entries in `sandbox.excludedCommands` of your
   Claude Code settings: `mvn dependency:get *`, `git branch -m *`, and `git branch -d *`.
+  Maven outside the sandbox loads the project's `.mvn/jvm.config` file, which can run code. To
+  approve each download yourself, add `Bash(mvn dependency:get *)` to `permissions.ask`. To
+  keep sandboxed commands from writing that file, add `./.mvn` to
+  `sandbox.filesystem.denyWrite`.
 - `worktree`: Triggers automatically in a Claude Code worktree session when a git command fails
   because of the worktree guard or the sandbox, when the agent merges or cleans up the branch of
   the session, and before the agent gives you a git command. The skill needs these entries in
