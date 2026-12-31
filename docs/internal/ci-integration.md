@@ -7,7 +7,7 @@ GitHub Actions workflows.
 
 The `requirements` skill includes `check-requirements.py`. The script reports requirements
 without a test, and test tags that name no requirement. For the list of findings, see the
-`## Check` section of [`requirements/SKILL.md`](../../requirements-engineering/requirements/SKILL.md).
+`## Check` section of [`requirements/SKILL.md`](../../documentation/requirements/SKILL.md).
 
 The following workflow runs the check on pull requests to `main`. The workflow downloads the
 script from this repository at a pinned commit SHA, so your project keeps no copy of the script.
@@ -36,7 +36,7 @@ jobs:
           CHECK_SHA: <commit-sha>
         run: |
           curl -fsSL -o "$RUNNER_TEMP/check-requirements.py" \
-            "https://raw.githubusercontent.com/casparderksen/skills/${CHECK_SHA}/requirements-engineering/requirements/scripts/check-requirements.py"
+            "https://raw.githubusercontent.com/casparderksen/skills/${CHECK_SHA}/documentation/requirements/scripts/check-requirements.py"
           python3 "$RUNNER_TEMP/check-requirements.py"
 ```
 
